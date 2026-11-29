@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--ARTIFACT:START-->
+<title>Vai Rodar GTA VI?</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Yellowtail&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: pôr do sol neon de Vice City no topo; abaixo, painel de peças à esquerda e o "letreiro" de resultados à direita (empilha no celular). */
+:root {
+  color-scheme: dark;
+  --night: #0e0a22;
+  --night-2: #160f33;
+  --panel: #1b1440;
+  --panel-2: #241a52;
+  --line: #3a2d78;
+  --text: #f6f0ff;
+  --muted: #b3a6dc;
+  --pink: #ff3fa4;
+  --orange: #ffa23f;
+  --teal: #24e3e0;
+  --palm: #08051a;
+  --ok-1: #2ff0a0;  /* Liso */
+  --ok-2: #b6f03a;  /* Bom */
+  --ok-3: #ffd23f;  /* Jogável */
+  --ok-4: #ff7a3f;  /* Sofrível */
+  --ok-5: #ff3f5e;  /* Não roda */
+  --font-neon: "Yellowtail", "Brush Script MT", cursive;
+  --font-display: "Anton", "Impact", "Arial Narrow", sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --radius: 14px;
+}
+* { box-sizing: border-box; }
+html { background: var(--night); }
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--text);
+  font: 15px/1.5 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* ---------- HERO ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 2.2rem);
+  background:
+    linear-gradient(180deg, #1a0b3d 0%, #4a1270 34%, #c2307f 62%, #ff7a4a 82%, #ffb35c 100%);
+  border-bottom: 3px solid var(--teal);
+}
+.hero .wrap { position: relative; z-index: 2; padding-block: 0 2.6rem; }
+.sun {
+  position: absolute; z-index: 1;
+  width: min(420px, 70vw); aspect-ratio: 1; max-width: 100%;
+  right: 8%; bottom: -34%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffe66b 0%, #ffae3d 45%, #ff3fa4 100%);
+  -webkit-mask: linear-gradient(#000 0 52%, transparent 52% 56%, #000 56% 64%, transparent 64% 69%, #000 69% 76%, transparent 76% 82%, #000 82% 87%, transparent 87% 93%, #000 93%);
+          mask: linear-gradient(#000 0 52%, transparent 52% 56%, #000 56% 64%, transparent 64% 69%, #000 69% 76%, transparent 76% 82%, #000 82% 87%, transparent 87% 93%, #000 93%);
+  opacity: .92;
+}
+.palms { position: absolute; inset: auto 0 0 0; height: 100%; z-index: 1; pointer-events: none; }
+.palms svg { position: absolute; bottom: 0; fill: var(--palm); }
+.palm-a { left: -10px; height: 92%; }
+.palm-b { left: 70px; height: 62%; transform: scaleX(-1); }
+.palm-c { right: -20px; height: 80%; transform: scaleX(-1); }
+@media (max-width: 700px) { .palm-a, .palm-b { display: none; } .palm-c { height: 55%; opacity: .8; } .sun { right: -20%; bottom: -20%; opacity: .55; } }
+.eyebrow {
+  font: 600 12px/1 var(--font-body);
+  letter-spacing: .22em; text-transform: uppercase;
+  color: #fff; opacity: .85;
+}
+.hero h1 {
+  margin: .5rem 0 0;
+  font: 400 clamp(2.8rem, 8vw, 5.6rem)/.92 var(--font-display);
+  text-transform: uppercase; letter-spacing: .01em;
+  color: #fff;
+  text-shadow: 0 3px 0 #7a1a6b, 0 0 30px rgba(255,63,164,.55);
+  text-wrap: balance;
+}
+.hero h1 .neon {
+  display: block;
+  font: 400 clamp(2.4rem, 7vw, 4.6rem)/1 var(--font-neon);
+  text-transform: none;
+  color: #fff;
+  text-shadow: 0 0 6px #fff, 0 0 18px var(--pink), 0 0 40px var(--pink);
+  transform: rotate(-4deg); transform-origin: left;
+  margin: .2rem 0 .1rem .1em;
+}
+.hero p.lede { max-width: 56ch; margin: 1rem 0 0; color: #fff; font-size: 1.02rem; text-shadow: 0 1px 8px rgba(30,0,40,.6); }
+.presets-row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.3rem; align-items: center; }
+.presets-row span { font-size: 13px; color: #fff; opacity: .9; margin-right: .2rem; }
+.chip-btn {
+  appearance: none; cursor: pointer;
+  border: 1.5px solid rgba(255,255,255,.85); background: rgba(14,10,34,.55);
+  color: #fff; font: 600 13px/1 var(--font-body);
+  padding: .55rem .85rem; border-radius: 999px;
+  backdrop-filter: blur(4px);
+  transition: background .15s, color .15s;
+}
+.chip-btn:hover { background: #fff; color: var(--night); }
+.chip-btn:focus-visible, select:focus-visible, .seg input:focus-visible + span { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+/* ---------- MAIN ---------- */
+main .wrap { padding-block: 2rem 3rem; display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 1.6rem; align-items: start; }
+@media (max-width: 920px) { main .wrap { grid-template-columns: minmax(0, 1fr); } }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+.form { padding: 1.3rem; display: grid; gap: 1.15rem; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
+@media (max-width: 920px) { .form { position: static; } }
+.form h2, .card h2 {
+  margin: 0; font: 400 1.5rem/1 var(--font-display); text-transform: uppercase; letter-spacing: .03em;
+}
+.form h2 small { display: block; font: 500 12px/1.4 var(--font-body); color: var(--muted); text-transform: none; letter-spacing: 0; margin-top: .35rem; }
+.field { display: grid; gap: .4rem; min-width: 0; }
+.field > label, .field > .lbl {
+  font: 600 11.5px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--teal);
+}
+.field .hint { font-size: 12.5px; color: var(--muted); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+select {
+  width: 100%; min-width: 0;
+  appearance: none; -webkit-appearance: none;
+  background: var(--night-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2324e3e0' stroke-width='2'/%3E%3C/svg%3E") no-repeat right .8rem center;
+  color: var(--text);
+  border: 1px solid var(--line); border-radius: 10px;
+  padding: .65rem 2.2rem .65rem .75rem;
+  font: 500 14px/1.3 var(--font-body);
+}
+select option, select optgroup { background: var(--night-2); color: var(--text); }
+.seg { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.seg label { position: relative; cursor: pointer; }
+.seg input { position: absolute; opacity: 0; inset: 0; }
+.seg span {
+  display: grid; place-items: center; text-align: center;
+  min-height: 46px; padding: .35rem .2rem;
+  background: var(--night-2); border: 1px solid var(--line); border-radius: 8px;
+  font: 600 11.5px/1.15 var(--font-body); color: var(--muted);
+  transition: all .15s;
+}
+.seg label:hover span { border-color: var(--pink); color: var(--text); }
+.seg input:checked + span { background: var(--pink); border-color: var(--pink); color: #fff; box-shadow: 0 0 16px rgba(255,63,164,.45); }
+.seg.up { grid-template-columns: repeat(4, 1fr); }
+.seg.up input:checked + span { background: var(--teal); border-color: var(--teal); color: var(--night); box-shadow: 0 0 16px rgba(36,227,224,.4); }
+.seg-desc { font-size: 12.5px; color: var(--muted); min-height: 1.5em; }
+.sample-note { font-size: 12.5px; color: var(--night); background: var(--orange); border-radius: 8px; padding: .45rem .65rem; font-weight: 600; }
+
+/* ---------- RESULTS ---------- */
+.results { display: grid; gap: 1.2rem; min-width: 0; }
+.card { padding: 1.3rem; min-width: 0; }
+.verdict {
+  position: relative; overflow: hidden;
+  padding: 1.5rem 1.4rem;
+  background: linear-gradient(135deg, var(--panel-2), var(--panel));
+  border: 1px solid var(--line); border-radius: var(--radius);
+  display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 1rem; align-items: center;
+}
+@media (max-width: 560px) { .verdict { grid-template-columns: minmax(0,1fr); } }
+.verdict .kicker { font: 600 11.5px/1 var(--font-body); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.verdict .big {
+  font: 400 clamp(2.2rem, 6vw, 3.6rem)/1 var(--font-neon);
+  margin: .35rem 0 .2rem; color: var(--vc, var(--ok-1));
+  text-shadow: 0 0 14px color-mix(in srgb, var(--vc, var(--ok-1)) 70%, transparent);
+}
+.verdict .sub { font-size: 1rem; color: var(--text); max-width: 52ch; }
+.verdict .sub b { color: var(--vc, var(--ok-1)); }
+.fps-badge {
+  text-align: center; min-width: 140px;
+  border: 2px solid var(--vc, var(--ok-1)); border-radius: 12px; padding: .7rem 1rem;
+  box-shadow: 0 0 22px color-mix(in srgb, var(--vc, var(--ok-1)) 35%, transparent), inset 0 0 18px color-mix(in srgb, var(--vc, var(--ok-1)) 18%, transparent);
+}
+.fps-badge .n { font: 700 2.6rem/1 var(--font-mono); color: var(--vc, var(--ok-1)); font-variant-numeric: tabular-nums; }
+.fps-badge .u { font: 600 11px/1.3 var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+
+.card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .5rem 1rem; margin-bottom: 1rem; }
+.card-head p { margin: 0; font-size: 13px; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-size: 12.5px; color: var(--muted); margin-top: .9rem; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: .35rem; vertical-align: -1px; }
+
+.matrix-scroll { overflow-x: auto; }
+table.matrix { width: 100%; min-width: 520px; border-collapse: separate; border-spacing: 6px; }
+.matrix th { font: 600 11.5px/1.2 var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding: .3rem; }
+.matrix thead th { text-align: center; }
+.matrix thead th small { display: block; font: 500 10.5px/1.3 var(--font-mono); letter-spacing: 0; text-transform: none; opacity: .75; }
+.matrix tbody th { text-align: left; color: var(--text); font: 400 1.05rem/1 var(--font-display); letter-spacing: .05em; white-space: nowrap; }
+.cell {
+  --c: var(--ok-1);
+  border-radius: 10px; padding: .6rem .55rem; text-align: center;
+  background: color-mix(in srgb, var(--c) 16%, var(--night-2));
+  border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
+  transition: transform .15s;
+}
+.cell.best { box-shadow: 0 0 0 2px var(--c), 0 0 18px color-mix(in srgb, var(--c) 50%, transparent); }
+.cell .f { font: 700 1.35rem/1 var(--font-mono); color: var(--c); font-variant-numeric: tabular-nums; }
+.cell .t { font: 700 10.5px/1.2 var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--text); margin-top: .3rem; }
+.cell .l { font: 500 10.5px/1.2 var(--font-mono); color: var(--muted); margin-top: .2rem; font-variant-numeric: tabular-nums; }
+.cell .vr { font: 600 10px/1.2 var(--font-body); color: var(--ok-4); margin-top: .2rem; }
+
+.grid2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 1.2rem; }
+@media (max-width: 720px) { .grid2 { grid-template-columns: minmax(0,1fr); } }
+
+.meter { display: grid; gap: .3rem; margin-bottom: 1.35rem; padding-bottom: .55rem; }
+.meter:last-child { margin-bottom: 0; }
+.meter .top { display: flex; justify-content: space-between; gap: .5rem; font-size: 13px; }
+.meter .top b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meter .top span { font: 600 12.5px/1.4 var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar { position: relative; height: 10px; border-radius: 999px; background: var(--night-2); border: 1px solid var(--line); overflow: visible; }
+.bar > i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: linear-gradient(90deg, var(--pink), var(--orange)); }
+.bar > .ref { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--teal); }
+.bar > .ref::after { content: attr(data-l); position: absolute; top: calc(100% + 3px); left: 50%; transform: translateX(-50%); font: 600 9.5px/1 var(--font-body); letter-spacing: .08em; color: var(--teal); white-space: nowrap; }
+.meter.spaced { margin-top: 1.25rem; }
+
+.health { display: flex; align-items: center; gap: 1rem; }
+.ring { --p: 90; width: 92px; height: 92px; flex: none; border-radius: 50%;
+  background: conic-gradient(var(--hc, var(--ok-1)) calc(var(--p) * 1%), var(--night-2) 0);
+  display: grid; place-items: center; }
+.ring::before { content: ""; grid-area: 1/1; width: 72px; height: 72px; border-radius: 50%; background: var(--panel); }
+.ring b { grid-area: 1/1; z-index: 1; font: 700 1.3rem/1 var(--font-mono); color: var(--hc, var(--ok-1)); }
+.health p { margin: 0; font-size: 13.5px; color: var(--muted); }
+.health p b { color: var(--text); }
+
+ul.alerts { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
+ul.alerts li { display: grid; grid-template-columns: auto minmax(0,1fr); gap: .65rem; align-items: start; font-size: 14px; padding: .6rem .7rem; border-radius: 10px; background: var(--night-2); border: 1px solid var(--line); }
+ul.alerts li .tag { font: 700 10px/1 var(--font-body); letter-spacing: .1em; text-transform: uppercase; padding: .35rem .45rem; border-radius: 6px; color: var(--night); white-space: nowrap; margin-top: 1px; }
+.tag.crit { background: var(--ok-5); color: #fff; }
+.tag.warn { background: var(--ok-3); }
+.tag.tip { background: var(--teal); }
+.tag.good { background: var(--ok-1); }
+
+.reqs { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .8rem; }
+@media (max-width: 720px) { .reqs { grid-template-columns: minmax(0,1fr); } }
+.req { padding: .9rem; border-radius: 10px; background: var(--night-2); border: 1px solid var(--line); }
+.req h3 { margin: 0 0 .15rem; font: 400 1.6rem/1 var(--font-neon); color: var(--pink); }
+.req .goal { font: 600 11px/1.3 var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--teal); margin-bottom: .55rem; }
+.req dl { margin: 0; display: grid; grid-template-columns: auto minmax(0,1fr); gap: .25rem .6rem; font-size: 13px; }
+.req dt { color: var(--muted); }
+.req dd { margin: 0; }
+
+footer { border-top: 1px solid var(--line); }
+footer .wrap { padding-block: 1.4rem 2.4rem; font-size: 12.5px; color: var(--muted); }
+footer p { margin: 0 0 .5rem; max-width: 95ch; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<!--ARTIFACT:PAUSE-->
+</head>
+<body>
+<!--ARTIFACT:RESUME-->
+<header class="hero">
+  <div class="sun" aria-hidden="true"></div>
+  <div class="palms" aria-hidden="true">
+    <svg class="palm-a" viewBox="0 0 160 260" preserveAspectRatio="xMinYMax meet"><use href="#palm"></use></svg>
+    <svg class="palm-b" viewBox="0 0 160 260" preserveAspectRatio="xMinYMax meet"><use href="#palm"></use></svg>
+    <svg class="palm-c" viewBox="0 0 160 260" preserveAspectRatio="xMinYMax meet"><use href="#palm"></use></svg>
+  </div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <g id="palm">
+        <path d="M70 260 C 74 210, 70 160, 84 110 C 88 96, 92 84, 96 74 L 103 77 C 98 90, 95 102, 92 114 C 82 160, 86 210, 84 260 Z"/>
+        <path d="M99 74 C 70 50, 34 52, 6 78 C 36 62, 66 64, 96 80 Z"/>
+        <path d="M99 74 C 82 40, 50 22, 20 26 C 50 36, 76 54, 95 79 Z"/>
+        <path d="M99 74 C 106 40, 128 18, 156 14 C 132 30, 114 50, 103 79 Z"/>
+        <path d="M99 74 C 128 56, 152 62, 160 88 C 142 72, 122 70, 102 80 Z"/>
+        <path d="M99 74 C 120 84, 132 108, 128 134 C 120 110, 110 96, 98 82 Z"/>
+        <path d="M99 74 C 78 84, 62 106, 60 130 C 72 108, 84 94, 100 82 Z"/>
+        <circle cx="98" cy="80" r="5"/><circle cx="91" cy="83" r="4"/>
+      </g>
+    </defs>
+  </svg>
+  <div class="wrap">
+    <div class="eyebrow">Leonida · Teste de compatibilidade de PC</div>
+    <h1>Vai rodar <span class="neon">GTA VI?</span></h1>
+    <p class="lede">Monte seu PC peça por peça, diga há quanto tempo ele está em uso e em que estado está, e veja a estimativa de FPS em cada resolução, do 720p ao 4K, e em cada qualidade gráfica, do Baixo ao Ultra.</p>
+    <div class="presets-row">
+      <span>Carregar exemplo:</span>
+      <button class="chip-btn" type="button" data-preset="entrada">PC de entrada</button>
+      <button class="chip-btn" type="button" data-preset="medio">Intermediário</button>
+      <button class="chip-btn" type="button" data-preset="top">Entusiasta</button>
+      <button class="chip-btn" type="button" data-preset="note">Notebook gamer</button>
+      <button class="chip-btn" type="button" data-preset="velho">PC antigo</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <form class="panel form" id="cfg" autocomplete="off">
+      <h2>Seu PC<small>Todas as alterações recalculam na hora.</small></h2>
+      <div class="sample-note" id="sampleNote">Configuração de exemplo. Troque pelas peças do seu PC.</div>
+
+      <div class="field">
+        <label for="gpu">Placa de vídeo</label>
+        <select id="gpu"></select>
+        <div class="hint" id="gpuHint"></div>
+      </div>
+      <div class="field">
+        <label for="cpu">Processador</label>
+        <select id="cpu"></select>
+        <div class="hint" id="cpuHint"></div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="ram">Memória RAM</label>
+          <select id="ram">
+            <option value="8">8 GB</option><option value="12">12 GB</option><option value="16">16 GB</option>
+            <option value="24">24 GB</option><option value="32">32 GB</option><option value="48">48 GB</option>
+            <option value="64">64 GB</option><option value="96">96 GB</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="chan">Canais</label>
+          <select id="chan">
+            <option value="dual">Dual channel</option>
+            <option value="single">Single channel (1 pente)</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="disk">Armazenamento</label>
+          <select id="disk">
+            <option value="nvme4">SSD NVMe Gen4/5</option>
+            <option value="nvme3">SSD NVMe Gen3</option>
+            <option value="sata">SSD SATA</option>
+            <option value="hdd">HD mecânico</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="psu">Fonte</label>
+          <select id="psu">
+            <option value="350">350 W</option><option value="400">400 W</option><option value="450">450 W</option>
+            <option value="500">500 W</option><option value="550">550 W</option><option value="600">600 W</option>
+            <option value="650">650 W</option><option value="750">750 W</option><option value="850">850 W</option>
+            <option value="1000">1000 W</option><option value="1200">1200 W</option><option value="1600">1600 W</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="lbl" id="ageLbl">Tempo de uso do PC</span>
+        <div class="seg" role="radiogroup" aria-labelledby="ageLbl" id="age"></div>
+        <div class="seg-desc" id="ageDesc"></div>
+      </div>
+      <div class="field">
+        <span class="lbl" id="condLbl">Estado de conservação</span>
+        <div class="seg" role="radiogroup" aria-labelledby="condLbl" id="cond"></div>
+        <div class="seg-desc" id="condDesc"></div>
+      </div>
+      <div class="field">
+        <span class="lbl" id="upLbl">Upscaling</span>
+        <div class="seg up" role="radiogroup" aria-labelledby="upLbl" id="up"></div>
+        <div class="seg-desc" id="upDesc"></div>
+      </div>
+    </form>
+
+    <section class="results" aria-live="polite">
+      <div class="verdict" id="verdict"></div>
+
+      <div class="panel card">
+        <div class="card-head">
+          <h2>FPS por resolução e qualidade</h2>
+          <p id="matrixNote">FPS médio estimado · 1% low abaixo</p>
+        </div>
+        <div class="matrix-scroll"><table class="matrix" id="matrix"></table></div>
+        <div class="legend">
+          <span><i style="background:var(--ok-1)"></i>Liso · 60+</span>
+          <span><i style="background:var(--ok-2)"></i>Bom · 45–59</span>
+          <span><i style="background:var(--ok-3)"></i>Jogável · 30–44</span>
+          <span><i style="background:var(--ok-4)"></i>Sofrível · 20–29</span>
+          <span><i style="background:var(--ok-5)"></i>Não roda · abaixo de 20</span>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="panel card">
+          <div class="card-head"><h2>Peças vs. PS5</h2><p>Linha azul = nível do console</p></div>
+          <div id="meters"></div>
+        </div>
+        <div class="panel card">
+          <div class="card-head"><h2>Saúde do PC</h2></div>
+          <div class="health" id="health"></div>
+          <div class="meter spaced" id="psuMeter"></div>
+        </div>
+      </div>
+
+      <div class="panel card">
+        <div class="card-head"><h2>Diagnóstico</h2><p>Gargalos, riscos e o que melhorar</p></div>
+        <ul class="alerts" id="alerts"></ul>
+      </div>
+
+      <div class="panel card">
+        <div class="card-head"><h2>Requisitos estimados</h2><p>Calculados pelo mesmo modelo, sem upscaling, PC novo</p></div>
+        <div class="reqs" id="reqs"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Como funciona:</b> a Rockstar não divulgou requisitos oficiais de GTA VI para PC até esta versão. As estimativas partem do desempenho no PS5 (cerca de 30 FPS, com GPU próxima de uma RX 6700 e CPU próxima de um Ryzen 7 3700X) e escalam pelo desempenho relativo de cada peça em benchmarks de jogos atuais. Resolução, qualidade, VRAM, RAM, armazenamento, tempo de uso e estado de conservação entram no cálculo.</p>
+    <p>Trate os números como uma faixa de ±20%. Drivers, otimização do port e configurações individuais podem mudar bastante o resultado. Projeto de fã, sem vínculo com a Rockstar Games ou a Take-Two.</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  // ---------------- DADOS ----------------
+  // GPU: [nome, índice de desempenho (RTX 4090 = 100), VRAM GB, consumo W]
+  // flags: u = DirectX 12 Ultimate + ray tracing por hardware; ig = integrada (VRAM compartilhada)
+  const GPU_GROUPS = [
+    { g: "NVIDIA GeForce RTX 50", up: "DLSS 4", u: 1, items: [
+      ["RTX 5090",130,32,575],["RTX 5080",88,16,360],["RTX 5070 Ti",77,16,300],["RTX 5070",62,12,250],
+      ["RTX 5060 Ti 16 GB",45,16,180],["RTX 5060 Ti 8 GB",44,8,180],["RTX 5060",38,8,145],["RTX 5050",29,8,130]]},
+    { g: "NVIDIA GeForce RTX 40", up: "DLSS", u: 1, items: [
+      ["RTX 4090",100,24,450],["RTX 4080 Super",83,16,320],["RTX 4080",80,16,320],["RTX 4070 Ti Super",70,16,285],
+      ["RTX 4070 Ti",65,12,285],["RTX 4070 Super",60,12,220],["RTX 4070",53,12,200],["RTX 4060 Ti 16 GB",40,16,165],
+      ["RTX 4060 Ti 8 GB",40,8,160],["RTX 4060",33,8,115]]},
+    { g: "NVIDIA GeForce RTX 30", up: "DLSS", u: 1, items: [
+      ["RTX 3090 Ti",70,24,450],["RTX 3090",63,24,350],["RTX 3080 Ti",61,12,350],["RTX 3080 12 GB",58,12,350],
+      ["RTX 3080 10 GB",55,10,320],["RTX 3070 Ti",47,8,290],["RTX 3070",44,8,220],["RTX 3060 Ti",39,8,200],
+      ["RTX 3060 12 GB",30,12,170],["RTX 3060 8 GB",27,8,170],["RTX 3050 8 GB",21,8,130],["RTX 3050 6 GB",16,6,70]]},
+    { g: "NVIDIA GeForce RTX 20", up: "DLSS", u: 1, items: [
+      ["RTX 2080 Ti",44,11,250],["RTX 2080 Super",39,8,250],["RTX 2080",37,8,215],["RTX 2070 Super",34,8,215],
+      ["RTX 2070",30,8,175],["RTX 2060 Super",28,8,175],["RTX 2060 12 GB",26,12,185],["RTX 2060",24,6,160]]},
+    { g: "NVIDIA GeForce GTX 16", up: "FSR", u: 0, items: [
+      ["GTX 1660 Ti",19,6,120],["GTX 1660 Super",19,6,125],["GTX 1660",17,6,120],["GTX 1650 Super",14,4,100],
+      ["GTX 1650",11,4,75],["GTX 1630",6,4,75]]},
+    { g: "NVIDIA GeForce GTX 10", up: "FSR", u: 0, items: [
+      ["GTX 1080 Ti",31,11,250],["GTX 1080",24,8,180],["GTX 1070 Ti",22,8,180],["GTX 1070",20,8,150],
+      ["GTX 1060 6 GB",14,6,120],["GTX 1060 3 GB",12,3,120],["GTX 1050 Ti",8,4,75],["GTX 1050",6,2,75],["GT 1030",3,2,30]]},
+    { g: "NVIDIA GeForce GTX 900", up: "FSR", u: 0, items: [
+      ["GTX 980 Ti",19,6,250],["GTX 980",15,4,165],["GTX 970",12,4,145],["GTX 960",8,2,120],["GTX 950",6,2,90]]},
+    { g: "NVIDIA Notebook", up: "DLSS", u: 1, items: [
+      ["RTX 5090 Laptop",75,24,150],["RTX 5080 Laptop",62,16,150],["RTX 5070 Ti Laptop",47,12,115],["RTX 5070 Laptop",38,8,100],
+      ["RTX 5060 Laptop",33,8,100],["RTX 4090 Laptop",70,16,150],["RTX 4080 Laptop",58,12,150],["RTX 4070 Laptop",35,8,115],
+      ["RTX 4060 Laptop",31,8,115],["RTX 4050 Laptop",25,6,115],["RTX 3080 Ti Laptop",45,16,150],["RTX 3070 Laptop",34,8,125],
+      ["RTX 3060 Laptop",27,6,115],["RTX 3050 Ti Laptop",15,4,80],["RTX 3050 Laptop",14,4,80]]},
+    { g: "NVIDIA Notebook GTX", up: "FSR", u: 0, items: [
+      ["GTX 1660 Ti Laptop",16,6,80],["GTX 1650 Laptop",10,4,50]]},
+    { g: "AMD Radeon RX 9000", up: "FSR 4", u: 1, items: [
+      ["RX 9070 XT",78,16,304],["RX 9070",70,16,220],["RX 9060 XT 16 GB",45,16,180],["RX 9060 XT 8 GB",43,8,160]]},
+    { g: "AMD Radeon RX 7000", up: "FSR", u: 1, items: [
+      ["RX 7900 XTX",85,24,355],["RX 7900 XT",73,20,315],["RX 7900 GRE",62,16,260],["RX 7800 XT",58,16,263],
+      ["RX 7700 XT",49,12,245],["RX 7600 XT",34,16,190],["RX 7600",33,8,165]]},
+    { g: "AMD Radeon RX 6000", up: "FSR", u: 1, items: [
+      ["RX 6950 XT",62,16,335],["RX 6900 XT",58,16,300],["RX 6800 XT",55,16,300],["RX 6800",48,16,250],
+      ["RX 6750 XT",40,12,250],["RX 6700 XT",38,12,230],["RX 6700",35,10,175],["RX 6650 XT",31,8,180],
+      ["RX 6600 XT",30,8,160],["RX 6600",27,8,132],["RX 6500 XT",13,4,107],["RX 6400",10,4,53]]},
+    { g: "AMD Radeon RX 5000", up: "FSR", u: 0, items: [
+      ["RX 5700 XT",28,8,225],["RX 5700",25,8,180],["RX 5600 XT",23,6,150],["RX 5500 XT 8 GB",14,8,130],["RX 5500 XT 4 GB",13,4,130]]},
+    { g: "AMD Radeon Vega / RX 400-500", up: "FSR", u: 0, items: [
+      ["Radeon VII",30,16,300],["RX Vega 64",22,8,295],["RX Vega 56",19,8,210],["RX 590",14,8,175],
+      ["RX 580 8 GB",13,8,185],["RX 580 4 GB",12,4,185],["RX 570",11,4,150],["RX 480",12,8,150],
+      ["RX 470",10,4,120],["RX 560",6,4,80],["RX 550",3,2,50]]},
+    { g: "AMD Notebook", up: "FSR", u: 1, items: [
+      ["RX 7600M XT",30,8,120],["RX 6800M",36,12,145],["RX 6700M",30,10,135]]},
+    { g: "Intel Arc", up: "XeSS", u: 1, items: [
+      ["Arc B580",36,12,190],["Arc B570",31,10,150],["Arc A770 16 GB",33,16,225],["Arc A770 8 GB",32,8,225],
+      ["Arc A750",30,8,225],["Arc A580",26,8,185],["Arc A380",10,6,75],["Arc A310",6,4,75]]},
+    { g: "Vídeo integrado (iGPU)", up: "FSR", ig: 1, items: [
+      ["Radeon 890M (Ryzen AI 300)",11,0,0,1],["Radeon 780M (Ryzen 7040/8040)",9,0,0,1],["Radeon 760M",7,0,0,1],
+      ["Radeon 680M (Ryzen 6000)",7,0,0,1],["Intel Arc 140V (Core Ultra 200V)",9,0,0,1],["Intel Arc (Core Ultra série 1)",7,0,0,1],
+      ["Radeon Vega 8 (Ryzen 5000G)",3,0,0,0],["Intel Iris Xe",4,0,0,0],["Intel UHD 630",1.5,0,0,0]]}
+  ];
+
+  // CPU: [nome, índice para jogos (Ryzen 7 9800X3D = 100), núcleos, threads, consumo W]
+  const CPU_GROUPS = [
+    { g: "AMD Ryzen 9000", items: [
+      ["Ryzen 9 9950X3D",100,16,32,170],["Ryzen 9 9900X3D",95,12,24,120],["Ryzen 7 9800X3D",100,8,16,120],
+      ["Ryzen 9 9950X",85,16,32,170],["Ryzen 9 9900X",82,12,24,120],["Ryzen 7 9700X",80,8,16,65],
+      ["Ryzen 5 9600X",76,6,12,65],["Ryzen 5 9600",74,6,12,65]]},
+    { g: "AMD Ryzen 7000 / 8000G", items: [
+      ["Ryzen 9 7950X3D",92,16,32,120],["Ryzen 9 7900X3D",86,12,24,120],["Ryzen 7 7800X3D",88,8,16,120],
+      ["Ryzen 9 7950X",80,16,32,170],["Ryzen 9 7900X",78,12,24,170],["Ryzen 9 7900",75,12,24,65],
+      ["Ryzen 7 7700X",75,8,16,105],["Ryzen 7 7700",72,8,16,65],["Ryzen 5 7600X",72,6,12,105],
+      ["Ryzen 5 7600",69,6,12,65],["Ryzen 5 7500F",68,6,12,65],["Ryzen 7 8700G",60,8,16,65],
+      ["Ryzen 5 8600G",56,6,12,65],["Ryzen 5 8500G",48,6,12,65]]},
+    { g: "AMD Ryzen 5000", items: [
+      ["Ryzen 7 5800X3D",72,8,16,105],["Ryzen 7 5700X3D",68,8,16,105],["Ryzen 5 5600X3D",66,6,12,105],
+      ["Ryzen 9 5950X",62,16,32,105],["Ryzen 9 5900X",61,12,24,105],["Ryzen 7 5800X",58,8,16,105],
+      ["Ryzen 7 5700X",56,8,16,65],["Ryzen 5 5600X",55,6,12,65],["Ryzen 5 5600",53,6,12,65],
+      ["Ryzen 7 5700G",50,8,16,65],["Ryzen 5 5600G",46,6,12,65],["Ryzen 5 5500",46,6,12,65],["Ryzen 5 4600G",38,6,12,65]]},
+    { g: "AMD Ryzen 3000", items: [
+      ["Ryzen 9 3950X",48,16,32,105],["Ryzen 9 3900X",47,12,24,105],["Ryzen 7 3800X",46,8,16,105],
+      ["Ryzen 7 3700X",45,8,16,65],["Ryzen 5 3600X",43,6,12,95],["Ryzen 5 3600",42,6,12,65],
+      ["Ryzen 3 3100",32,4,8,65],["Ryzen 5 3400G",30,4,8,65],["Ryzen 3 3200G",24,4,4,65]]},
+    { g: "AMD Ryzen 1000 / 2000", items: [
+      ["Ryzen 7 2700X",36,8,16,105],["Ryzen 7 2700",34,8,16,65],["Ryzen 5 2600X",34,6,12,95],["Ryzen 5 2600",32,6,12,65],
+      ["Ryzen 5 2400G",26,4,8,65],["Ryzen 3 2200G",21,4,4,65],["Ryzen 7 1800X",30,8,16,95],["Ryzen 7 1700",28,8,16,65],
+      ["Ryzen 5 1600",27,6,12,65],["Ryzen 5 1500X",23,4,8,65],["Ryzen 5 1400",20,4,8,65],["Ryzen 3 1300X",18,4,4,65],["Ryzen 3 1200",16,4,4,65]]},
+    { g: "AMD FX", items: [
+      ["FX-9590",15,8,8,220],["FX-8350",13,8,8,125],["FX-6300",10,6,6,95]]},
+    { g: "Intel Core Ultra 200S", items: [
+      ["Core Ultra 9 285K",88,24,24,125],["Core Ultra 7 265K",85,20,20,125],["Core Ultra 5 245K",78,14,14,125],["Core Ultra 5 225F",68,10,10,65]]},
+    { g: "Intel Core 14ª geração", items: [
+      ["Core i9-14900K",92,24,32,125],["Core i7-14700K",89,20,28,125],["Core i5-14600K",82,14,20,125],
+      ["Core i5-14400F",70,10,16,65],["Core i3-14100F",56,4,8,58]]},
+    { g: "Intel Core 13ª geração", items: [
+      ["Core i9-13900K",90,24,32,125],["Core i7-13700K",86,16,24,125],["Core i5-13600K",80,14,20,125],
+      ["Core i5-13400F",67,10,16,65],["Core i3-13100F",54,4,8,58]]},
+    { g: "Intel Core 12ª geração", items: [
+      ["Core i9-12900K",80,16,24,125],["Core i7-12700K",77,12,20,125],["Core i5-12600K",72,10,16,125],
+      ["Core i5-12400F",62,6,12,65],["Core i3-12100F",52,4,8,58]]},
+    { g: "Intel Core 10ª / 11ª geração", items: [
+      ["Core i9-11900K",60,8,16,125],["Core i7-11700K",58,8,16,125],["Core i5-11600K",55,6,12,125],["Core i5-11400F",52,6,12,65],
+      ["Core i9-10900K",54,10,20,125],["Core i7-10700K",52,8,16,125],["Core i5-10600K",48,6,12,125],["Core i5-10400F",44,6,12,65],["Core i3-10100F",34,4,8,65]]},
+    { g: "Intel Core 8ª / 9ª geração", items: [
+      ["Core i9-9900K",50,8,16,95],["Core i7-9700K",47,8,8,95],["Core i5-9600K",40,6,6,95],["Core i5-9400F",36,6,6,65],["Core i3-9100F",26,4,4,65],
+      ["Core i7-8700K",46,6,12,95],["Core i7-8700",43,6,12,65],["Core i5-8600K",38,6,6,95],["Core i5-8400",35,6,6,65],["Core i3-8100",24,4,4,65]]},
+    { g: "Intel Core 2ª a 7ª geração", items: [
+      ["Core i7-7700K",34,4,8,91],["Core i5-7600K",26,4,4,91],["Core i5-7500",24,4,4,65],["Core i5-7400",22,4,4,65],
+      ["Core i7-6700K",32,4,8,91],["Core i5-6600K",24,4,4,91],["Core i5-6500",22,4,4,65],["Core i3-6100",16,2,4,51],
+      ["Core i7-4790K",28,4,8,88],["Core i7-4770",25,4,8,84],["Core i5-4690K",22,4,4,88],["Core i5-4460",18,4,4,84],
+      ["Core i7-3770",22,4,8,77],["Core i7-2600K",18,4,8,95],["Pentium G4560",10,2,4,54]]},
+    { g: "Notebook AMD", items: [
+      ["Ryzen AI 9 HX 370",70,12,24,54],["Ryzen 9 8945HS",64,8,16,54],["Ryzen 7 7840HS",62,8,16,54],
+      ["Ryzen 7 6800H",52,8,16,45],["Ryzen 7 5800H",48,8,16,45],["Ryzen 5 5600H",44,6,12,45]]},
+    { g: "Notebook Intel", items: [
+      ["Core Ultra 9 275HX",85,24,24,55],["Core i9-14900HX",80,24,32,55],["Core i7-13700H",62,14,20,45],
+      ["Core i7-12700H",58,14,20,45],["Core Ultra 7 155H",58,16,22,28],["Core i7-11800H",48,8,16,45],
+      ["Core i5-12450H",46,8,12,45],["Core i5-11400H",42,6,12,45],["Core i7-10750H",38,6,12,45]]}
+  ];
+
+  const GPUS = [], CPUS = [];
+  GPU_GROUPS.forEach(gr => gr.items.forEach(it => GPUS.push({
+    id: "g" + GPUS.length, group: gr.g, name: it[0], idx: it[1], vram: it[2], tdp: it[3],
+    ig: !!gr.ig, u: gr.ig ? !!it[4] : !!gr.u, up: gr.up, laptop: /Laptop|Notebook/.test(gr.g + it[0])
+  })));
+  CPU_GROUPS.forEach(gr => gr.items.forEach(it => CPUS.push({
+    id: "c" + CPUS.length, group: gr.g, name: it[0], idx: it[1], cores: it[2], threads: it[3], tdp: it[4],
+    laptop: /Notebook/.test(gr.g)
+  })));
+
+  const AGES = [
+    { l: "Menos de 1 ano", m: 1.00, d: "Peças novas: pasta térmica e ventoinhas em ótimo estado." },
+    { l: "1 a 2 anos", m: 0.98, d: "Desgaste mínimo. Uma limpeza anual mantém tudo em ordem." },
+    { l: "3 a 4 anos", m: 0.95, d: "A pasta térmica começa a secar e o cooler perde um pouco de eficiência." },
+    { l: "5 a 6 anos", m: 0.91, d: "Pasta ressecada, ventoinhas cansadas e fonte com capacidade reduzida." },
+    { l: "7 anos ou mais", m: 0.86, d: "Capacitores e fonte envelhecidos. Mais risco de instabilidade sob carga." }
+  ];
+  const CONDS = [
+    { l: "Impecável", m: 1.00, low: 1.00, d: "Limpo, temperaturas baixas, nenhum travamento." },
+    { l: "Bom", m: 0.97, low: 0.98, d: "Pouca poeira e temperaturas normais em jogos." },
+    { l: "Regular", m: 0.92, low: 0.93, d: "Poeira visível e ventoinhas mais barulhentas que antes." },
+    { l: "Desgastado", m: 0.83, low: 0.84, d: "Esquenta bastante e perde desempenho sob carga (thermal throttling)." },
+    { l: "Crítico", m: 0.70, low: 0.68, d: "Superaquece, trava ou desliga sozinho. Precisa de manutenção." }
+  ];
+  const UPS = [
+    { k: "off", l: "Nativo", s: 1, o: 1, d: "Renderiza na resolução escolhida, sem upscaling." },
+    { k: "q", l: "Qualidade", s: 0.667, o: 1.07, d: "Renderiza a 67% da resolução e reconstrói a imagem." },
+    { k: "b", l: "Equilibrado", s: 0.58, o: 1.07, d: "Renderiza a 58%. Bom meio-termo para 1440p e 4K." },
+    { k: "p", l: "Desempenho", s: 0.5, o: 1.08, d: "Renderiza a 50%. Recomendado só para 4K." }
+  ];
+  const RES = [
+    { k: "720p", w: 1280, h: 720 }, { k: "1080p", w: 1920, h: 1080 },
+    { k: "1440p", w: 2560, h: 1440 }, { k: "4K", w: 3840, h: 2160 }
+  ];
+  const PRESETS = [
+    { k: "Baixo", cost: 0.65, cpu: 1.10, vram: 4 },
+    { k: "Médio", cost: 0.85, cpu: 1.05, vram: 6 },
+    { k: "Alto",  cost: 1.00, cpu: 1.00, vram: 8 },
+    { k: "Ultra", cost: 1.40, cpu: 0.90, vram: 11 }
+  ];
+  const PS5 = { gpu: 35, cpu: 45 };
+  const K_GPU = 1.35, K_CPU = 1.4;
+
+  // ---------------- MODELO ----------------
+  function threadMult(c) {
+    if (c.cores < 4) return 0.45;
+    if (c.threads >= 12) return 1;
+    if (c.threads >= 8) return c.cores >= 8 ? 0.97 : 0.88;
+    if (c.threads >= 6) return 0.78;
+    return 0.66;
+  }
+  const ramMult = r => r <= 8 ? 0.62 : r <= 12 ? 0.86 : r <= 16 ? 1 : 1.01;
+  const ramLow  = r => r <= 8 ? 0.6 : r <= 12 ? 0.85 : 1;
+  const DISK = { nvme4: { m: 1, low: 1 }, nvme3: { m: 1, low: 0.98 }, sata: { m: 0.99, low: 0.93 }, hdd: { m: 0.92, low: 0.55 } };
+
+  function vramOf(cfg) { return cfg.gpu.ig ? Math.min(4, cfg.ram / 4) : cfg.gpu.vram; }
+
+  function estimate(cfg, res, preset, upOverride) {
+    const up = upOverride || cfg.up;
+    const wear = cfg.age.m * cfg.cond.m;
+    const g = cfg.gpu.idx * wear * (cfg.gpu.ig && cfg.chan === "single" ? 0.75 : 1);
+    const c = cfg.cpu.idx * threadMult(cfg.cpu) * wear * (cfg.chan === "single" ? 0.88 : 1);
+    const renderPx = res.w * res.h * up.s * up.s;
+    const pf = Math.pow(renderPx / 2073600, 0.8) * up.o;
+    const gpuFps = K_GPU * g / (pf * preset.cost);
+    const cpuFps = K_CPU * c * preset.cpu;
+    // mínimo suave: o componente mais lento manda, o outro ainda pesa um pouco
+    let fps = Math.pow(Math.pow(gpuFps, -6) + Math.pow(cpuFps, -6), -1 / 6);
+    fps *= ramMult(cfg.ram) * DISK[cfg.disk].m;
+    const vNeed = Math.max(3, preset.vram + (renderPx / 2073600 - 1) * 0.9 + (up.k !== "off" ? 0.3 : 0));
+    const vHave = vramOf(cfg);
+    let vShort = false;
+    if (vHave < vNeed) { vShort = true; fps *= Math.max(0.25, Math.pow(vHave / vNeed, 1.8)); }
+    let low = fps * 0.74 * cfg.cond.low * DISK[cfg.disk].low * ramLow(cfg.ram) * (vShort ? 0.6 : 1);
+    if (cfg.block) { fps = 0; low = 0; }
+    return { fps, low, gpuFps, cpuFps, vNeed, vShort, cost: pf * preset.cost };
+  }
+
+  function tier(f) {
+    if (f >= 60) return { k: "Liso", c: "var(--ok-1)", n: 1 };
+    if (f >= 45) return { k: "Bom", c: "var(--ok-2)", n: 2 };
+    if (f >= 30) return { k: "Jogável", c: "var(--ok-3)", n: 3 };
+    if (f >= 20) return { k: "Sofrível", c: "var(--ok-4)", n: 4 };
+    return { k: "Não roda", c: "var(--ok-5)", n: 5 };
+  }
+
+  // ---------------- UI ----------------
+  const $ = id => document.getElementById(id);
+  const gpuSel = $("gpu"), cpuSel = $("cpu");
+  function fillSelect(sel, groups, list) {
+    let html = "", i = 0;
+    groups.forEach(gr => {
+      html += `<optgroup label="${gr.g}">`;
+      gr.items.forEach(() => { const it = list[i++]; html += `<option value="${it.id}">${it.name}</option>`; });
+      html += "</optgroup>";
+    });
+    sel.innerHTML = html;
+  }
+  fillSelect(gpuSel, GPU_GROUPS, GPUS);
+  fillSelect(cpuSel, CPU_GROUPS, CPUS);
+
+  function buildSeg(el, name, arr) {
+    el.innerHTML = arr.map((a, i) =>
+      `<label><input type="radio" id="${name}${i}" name="${name}" value="${i}"><span>${a.l}</span></label>`).join("");
+  }
+  buildSeg($("age"), "age", AGES);
+  buildSeg($("cond"), "cond", CONDS);
+  buildSeg($("up"), "up", UPS);
+
+  const byName = (list, n) => list.find(x => x.name === n);
+  const PRESET_PCS = {
+    medio:  { gpu: "RTX 3060 12 GB", cpu: "Ryzen 5 5600", ram: 16, chan: "dual", disk: "nvme3", psu: 650, age: 2, cond: 1, up: 0 },
+    entrada:{ gpu: "GTX 1660 Super", cpu: "Core i5-10400F", ram: 16, chan: "dual", disk: "sata", psu: 500, age: 3, cond: 2, up: 1 },
+    top:    { gpu: "RTX 5080", cpu: "Ryzen 7 9800X3D", ram: 32, chan: "dual", disk: "nvme4", psu: 850, age: 0, cond: 0, up: 1 },
+    note:   { gpu: "RTX 4060 Laptop", cpu: "Core i7-13700H", ram: 16, chan: "dual", disk: "nvme4", psu: 1000, age: 1, cond: 1, up: 1 },
+    velho:  { gpu: "GTX 970", cpu: "Core i5-4460", ram: 8, chan: "single", disk: "hdd", psu: 500, age: 4, cond: 3, up: 0 }
+  };
+
+  let isSample = true;
+  function applyCfg(p) {
+    gpuSel.value = (byName(GPUS, p.gpu) || GPUS[0]).id;
+    cpuSel.value = (byName(CPUS, p.cpu) || CPUS[0]).id;
+    $("ram").value = String(p.ram); $("chan").value = p.chan; $("disk").value = p.disk; $("psu").value = String(p.psu);
+    $("age" + p.age).checked = true; $("cond" + p.cond).checked = true; $("up" + p.up).checked = true;
+  }
+  function readForm() {
+    const radio = n => +document.querySelector(`input[name="${n}"]:checked`).value;
+    return {
+      gpu: GPUS.find(g => g.id === gpuSel.value), cpu: CPUS.find(c => c.id === cpuSel.value),
+      ram: +$("ram").value, chan: $("chan").value, disk: $("disk").value, psu: +$("psu").value,
+      ageI: radio("age"), condI: radio("cond"), upI: radio("up")
+    };
+  }
+  function save(f) {
+    try { localStorage.setItem("gta6pc", JSON.stringify({ gpu: f.gpu.name, cpu: f.cpu.name, ram: f.ram, chan: f.chan, disk: f.disk, psu: f.psu, age: f.ageI, cond: f.condI, up: f.upI })); } catch (e) {}
+  }
+
+  const fmt = n => Math.round(n);
+  const pct = n => Math.round(n * 100) + "%";
+
+  function render() {
+    const f = readForm();
+    const cfg = { ...f, age: AGES[f.ageI], cond: CONDS[f.condI], up: UPS[f.upI] };
+    const blocks = [];
+    if (!cfg.gpu.ig && cfg.gpu.vram < 3) blocks.push(`${cfg.gpu.name} tem só ${cfg.gpu.vram} GB de VRAM, abaixo de qualquer mínimo realista para GTA VI.`);
+    if (cfg.cpu.threads < 4) blocks.push(`${cfg.cpu.name} tem menos de 4 threads.`);
+    cfg.block = blocks.length > 0;
+
+    $("sampleNote").hidden = !isSample;
+    $("ageDesc").textContent = cfg.age.d;
+    $("condDesc").textContent = cfg.cond.d;
+    const upName = cfg.gpu.up;
+    $("upDesc").textContent = cfg.up.k === "off" ? cfg.up.d : `${cfg.up.d} Na sua GPU: ${upName}.`;
+    const vHave = vramOf(cfg);
+    $("gpuHint").textContent = cfg.gpu.ig
+      ? `Integrada · usa ~${vHave.toFixed(vHave % 1 ? 1 : 0)} GB da RAM como vídeo · ${cfg.gpu.u ? "DX12 Ultimate" : "sem DX12 Ultimate"}`
+      : `${cfg.gpu.vram} GB VRAM · ${cfg.gpu.tdp} W · ${cfg.gpu.u ? "DX12 Ultimate + Ray Tracing" : "sem Ray Tracing por hardware"} · ${upName}`;
+    $("cpuHint").textContent = `${cfg.cpu.cores} núcleos / ${cfg.cpu.threads} threads · ${cfg.cpu.tdp} W`;
+
+    // matriz
+    const cells = [];
+    PRESETS.forEach((p, pi) => RES.forEach((r, ri) => cells.push({ pi, ri, ...estimate(cfg, r, p) })));
+    let best = null;
+    cells.forEach(c => { if (c.fps >= 60 && (!best || c.cost > best.cost)) best = c; });
+    let bestTier = 60;
+    if (!best) { bestTier = 30; cells.forEach(c => { if (c.fps >= 30 && (!best || c.cost > best.cost)) best = c; }); }
+    if (!best) { bestTier = 0; best = cells.reduce((a, b) => b.fps > a.fps ? b : a); }
+
+    let html = `<thead><tr><th></th>${RES.map(r => `<th scope="col">${r.k}<small>${r.w}×${r.h}</small></th>`).join("")}</tr></thead><tbody>`;
+    PRESETS.forEach((p, pi) => {
+      html += `<tr><th scope="row">${p.k}</th>`;
+      RES.forEach((r, ri) => {
+        const c = cells.find(x => x.pi === pi && x.ri === ri), t = tier(c.fps);
+        const isBest = c === best && bestTier > 0;
+        html += `<td><div class="cell${isBest ? " best" : ""}" style="--c:${t.c}" title="${p.k} em ${r.k}: ${fmt(c.fps)} FPS médio, ${fmt(c.low)} FPS 1% low">
+          <div class="f">${cfg.block ? "—" : fmt(c.fps)}</div><div class="t">${t.k}</div>
+          <div class="l">${cfg.block ? "&nbsp;" : "1% " + fmt(c.low)}</div>${c.vShort && !cfg.block ? `<div class="vr">falta VRAM</div>` : ""}</div></td>`;
+      });
+      html += "</tr>";
+    });
+    $("matrix").innerHTML = html + "</tbody>";
+    $("matrixNote").textContent = cfg.up.k === "off" ? "FPS médio estimado · 1% low abaixo · sem upscaling" : `FPS médio estimado · 1% low abaixo · ${upName} ${cfg.up.l}`;
+
+    // veredito
+    const bp = PRESETS[best.pi], br = RES[best.ri];
+    let vc, big, sub;
+    if (cfg.block) {
+      vc = "var(--ok-5)"; big = "Não roda"; sub = blocks.join(" ");
+    } else if (bestTier === 60) {
+      vc = "var(--ok-1)"; big = best.pi >= 2 && best.ri >= 2 ? "Roda voando" : "Roda liso";
+      sub = `A melhor combinação acima de 60 FPS é <b>${br.k} no ${bp.k}</b>. Daí para cima a imagem melhora, mas o FPS cai.`;
+    } else if (bestTier === 30) {
+      vc = best.fps >= 45 ? "var(--ok-2)" : "var(--ok-3)"; big = "Roda, com ajustes";
+      sub = `Não chega a 60 FPS em nenhum ajuste. Para jogar estável, use <b>${br.k} no ${bp.k}</b>${cfg.up.k === "off" ? " ou ative o upscaling" : ""}.`;
+    } else {
+      vc = "var(--ok-5)"; big = "Não roda bem";
+      sub = `Nem em <b>${br.k} no ${bp.k}</b> chega a 30 FPS. Veja no diagnóstico o que trocar primeiro.`;
+    }
+    $("verdict").style.setProperty("--vc", vc);
+    $("verdict").innerHTML = `<div><div class="kicker">Veredito para o seu PC</div><div class="big">${big}</div><div class="sub">${sub}</div></div>
+      <div class="fps-badge"><div class="n">${cfg.block ? "0" : fmt(best.fps)}</div><div class="u">FPS · ${br.k} ${bp.k}</div></div>`;
+
+    // medidores
+    const wear = cfg.age.m * cfg.cond.m;
+    const gEff = cfg.gpu.idx * wear, cEff = cfg.cpu.idx * threadMult(cfg.cpu) * wear;
+    const meter = (name, label, val, max, ref, refL) =>
+      `<div class="meter"><div class="top"><b title="${name}">${name}</b><span>${label}</span></div>
+       <div class="bar"><i style="width:${Math.min(100, val / max * 100)}%"></i>${ref ? `<span class="ref" data-l="${refL}" style="left:${ref / max * 100}%"></span>` : ""}</div></div>`;
+    $("meters").innerHTML =
+      meter(cfg.gpu.name, `${pct(gEff / PS5.gpu)} do PS5`, gEff, 130, PS5.gpu, "PS5") +
+      meter(cfg.cpu.name, `${pct(cEff / PS5.cpu)} do PS5`, cEff, 100, PS5.cpu, "PS5") +
+      meter(`RAM ${cfg.ram} GB ${cfg.chan === "dual" ? "dual" : "single"}`, cfg.ram >= 16 ? "ok" : "abaixo do ideal", Math.min(cfg.ram, 32), 32, 16, "16 GB") +
+      meter(`VRAM ${cfg.gpu.ig ? "compartilhada" : ""} ${vHave % 1 ? vHave.toFixed(1) : vHave} GB`, vHave >= 8 ? "ok" : vHave >= 6 ? "justa" : "pouca", Math.min(vHave, 16), 16, 8, "8 GB");
+
+    // saúde
+    const h = wear;
+    const hc = h >= 0.95 ? "var(--ok-1)" : h >= 0.88 ? "var(--ok-2)" : h >= 0.8 ? "var(--ok-3)" : h >= 0.7 ? "var(--ok-4)" : "var(--ok-5)";
+    $("health").innerHTML = `<div class="ring" style="--p:${Math.round(h * 100)};--hc:${hc}"><b>${Math.round(h * 100)}%</b></div>
+      <p>Seu PC entrega cerca de <b>${pct(h)}</b> do desempenho que teria novo e limpo.<br><b>${cfg.age.l}</b> de uso · estado <b>${cfg.cond.l.toLowerCase()}</b>.</p>`;
+
+    // fonte
+    const psuEff = cfg.psu * (f.ageI >= 4 ? 0.88 : f.ageI === 3 ? 0.94 : 1);
+    const draw = cfg.gpu.tdp + cfg.cpu.tdp * 1.1 + 75;
+    const psuRec = Math.ceil(draw * 1.3 / 50) * 50;
+    const isLaptop = cfg.gpu.laptop || cfg.gpu.ig && cfg.cpu.laptop;
+    $("psuMeter").innerHTML = isLaptop
+      ? `<div class="top" style="font-size:13px;color:var(--muted)">Notebook: a fonte é do próprio aparelho. Jogue sempre ligado na tomada.</div>`
+      : meter(`Fonte ${cfg.psu} W${psuEff < cfg.psu ? ` (~${Math.round(psuEff)} W reais pela idade)` : ""}`, `consumo ~${Math.round(draw)} W`, Math.min(draw, psuEff * 1.2), psuEff * 1.2, psuEff, "limite");
+
+    // diagnóstico
+    const A = [];
+    blocks.forEach(b => A.push(["crit", "Bloqueio", b]));
+    const ref = estimate(cfg, RES[1], PRESETS[2]); // 1080p Alto
+    if (!cfg.block) {
+      const g = ref.gpuFps, c = ref.cpuFps;
+      if (g < c * 0.85) A.push(["warn", "Gargalo", `A placa de vídeo limita o FPS: em 1080p Alto ela entrega ~${fmt(g)} FPS e o processador aguentaria ~${fmt(c)}.`]);
+      else if (c < g * 0.85) A.push(["warn", "Gargalo", `O processador limita o FPS: em 1080p Alto ele segura ~${fmt(c)} FPS e a placa de vídeo daria ~${fmt(g)}. Baixar a resolução não vai ajudar muito.`]);
+      else A.push(["good", "Equilíbrio", `Processador e placa de vídeo estão bem equilibrados (~${fmt(c)} e ~${fmt(g)} FPS em 1080p Alto).`]);
+    }
+    if (!cfg.gpu.u) A.push(["warn", "Compatível?", `${cfg.gpu.name} não tem DirectX 12 Ultimate nem ray tracing por hardware. Se o port exigir esses recursos, como alguns jogos recentes exigem, ela não vai abrir o jogo.`]);
+    if (cfg.gpu.ig) A.push(["warn", "Integrada", "Vídeo integrado divide memória e banda com o processador. Use RAM em dual channel e espere jogar só em 720p."]);
+    if (cfg.ram <= 8) A.push(["crit", "RAM", "8 GB é pouco para um mundo aberto deste porte: espere travadas e carregamento de texturas atrasado. 16 GB é o mínimo sensato e 32 GB é o ideal."]);
+    else if (cfg.ram <= 12) A.push(["warn", "RAM", `${cfg.ram} GB funciona, mas com quedas de FPS em áreas cheias. 16 GB resolve.`]);
+    if (cfg.chan === "single") A.push(["warn", "RAM", "Um pente só (single channel) corta a banda de memória pela metade. Dois pentes iguais rendem até 12% a mais no processador."]);
+    if (cfg.disk === "hdd") A.push(["crit", "Disco", "HD mecânico não acompanha o carregamento do mapa: espere texturas atrasadas e engasgos ao dirigir rápido. O PS5 usa SSD, então um SSD deve ser requisito no PC."]);
+    else if (cfg.disk === "sata") A.push(["tip", "Disco", "SSD SATA dá conta. Um NVMe melhora os tempos de carregamento, mas não o FPS."]);
+    const vNeedAlto = estimate(cfg, RES[1], PRESETS[2]).vNeed, vNeedUltra = estimate(cfg, RES[2], PRESETS[3]).vNeed;
+    if (vHave < vNeedAlto) A.push(["warn", "VRAM", `${vHave % 1 ? vHave.toFixed(1) : vHave} GB de VRAM não bastam para texturas no Alto em 1080p (~${vNeedAlto.toFixed(1)} GB). Mantenha texturas no Médio para evitar engasgos.`]);
+    else if (vHave < vNeedUltra) A.push(["tip", "VRAM", `Sua VRAM aguenta até o Alto. Ultra em 1440p pede ~${vNeedUltra.toFixed(1)} GB.`]);
+    if (!isLaptop) {
+      if (psuEff < draw) A.push(["crit", "Fonte", `A fonte pode não aguentar o pico de consumo (~${Math.round(draw)} W). Risco de desligamentos no meio do jogo. Recomendado: ${psuRec} W ou mais.`]);
+      else if (psuEff < draw * 1.2) A.push(["warn", "Fonte", `A fonte está no limite para este conjunto. Recomendado: ${psuRec} W.`]);
+    }
+    if (f.condI >= 2) {
+      const gain = Math.round((1 / cfg.cond.m - 1) * 100);
+      A.push([f.condI >= 3 ? "crit" : "tip", "Manutenção", `Limpar a poeira, trocar a pasta térmica e revisar as ventoinhas pode recuperar cerca de ${gain}% de desempenho e deixar o FPS mais estável.`]);
+    }
+    if (f.ageI >= 4) A.push(["warn", "Idade", "Com 7 anos ou mais, fonte, SSD e capacitores da placa-mãe ficam mais sujeitos a falhas sob carga pesada e longa."]);
+    if (cfg.up.k === "off" && !cfg.block && best.ri >= 1 && bestTier < 60) A.push(["tip", "Upscaling", `Ative o ${upName} no modo Qualidade: em 1440p você ganha cerca de ${pct(estimate(cfg, RES[2], PRESETS[2], UPS[1]).fps / estimate(cfg, RES[2], PRESETS[2]).fps - 1)} de FPS.`]);
+
+    // sugestão de upgrade para 1080p Alto 60
+    if (!cfg.block && ref.fps < 60) {
+      const upNote = cfg.up.k === "off" ? "" : ` (com ${upName} ${cfg.up.l} ligado)`;
+      const desk = cfg.gpu.laptop || cfg.gpu.ig ? null : GPUS.filter(g => !g.laptop && !g.ig).sort((a, b) => a.idx - b.idx)
+        .find(g => estimate({ ...cfg, gpu: g }, RES[1], PRESETS[2]).fps >= 60);
+      const cpuUp = CPUS.filter(c => !c.laptop).sort((a, b) => a.idx * threadMult(a) - b.idx * threadMult(b))
+        .find(c => estimate({ ...cfg, cpu: c }, RES[1], PRESETS[2]).fps >= 60);
+      const both = GPUS.filter(g => !g.laptop && !g.ig).sort((a, b) => a.idx - b.idx)
+        .find(g => estimate({ ...cfg, gpu: g, cpu: byName(CPUS, "Ryzen 7 7800X3D") }, RES[1], PRESETS[2]).fps >= 60);
+      if (cfg.gpu.laptop) A.push(["tip", "Upgrade", "Em notebook não dá para trocar a placa de vídeo. Use upscaling e o perfil de energia de desempenho máximo."]);
+      else if (desk && ref.gpuFps < ref.cpuFps && desk.idx <= 100) A.push(["tip", "Upgrade", `Para 1080p Alto a 60 FPS com o resto do seu PC, a placa de vídeo mais simples que chega lá é a ${desk.name}${upNote}.`]);
+      else if (cpuUp && ref.cpuFps <= ref.gpuFps) A.push(["tip", "Upgrade", `Para 1080p Alto a 60 FPS com a sua placa de vídeo, o processador mais simples que chega lá é o ${cpuUp.name}${upNote}.`]);
+      else if (both) A.push(["tip", "Upgrade", `Só trocar uma peça não basta para 1080p Alto a 60 FPS. Com um processador como o Ryzen 7 7800X3D, a placa de vídeo mínima seria a ${both.name}${upNote}.`]);
+    }
+    if (A.length === 0) A.push(["good", "Tudo certo", "Nenhum problema encontrado nesta configuração."]);
+    $("alerts").innerHTML = A.map(([t, l, x]) => `<li><span class="tag ${t}">${l}</span><span>${x}</span></li>`).join("");
+
+    if (!isSample) save(f);
+  }
+
+  // requisitos estimados (fixos, derivados do modelo)
+  function buildReqs() {
+    const base = { ram: 16, chan: "dual", disk: "nvme3", age: AGES[0], cond: CONDS[0], up: UPS[0], block: false };
+    const targets = [
+      { h: "Mínimo", goal: "1080p Baixo · 30 FPS", r: RES[1], p: PRESETS[0], fps: 30, ram: "16 GB", disk: "SSD SATA" },
+      { h: "Recomendado", goal: "1080p Alto · 60 FPS", r: RES[1], p: PRESETS[2], fps: 60, ram: "16 GB", disk: "SSD NVMe" },
+      { h: "Ultra", goal: "1440p Ultra · 60 FPS", r: RES[2], p: PRESETS[3], fps: 60, ram: "32 GB", disk: "SSD NVMe" }
+    ];
+    const strong = { nv: byName(GPUS, "RTX 5090"), cpu: byName(CPUS, "Ryzen 7 9800X3D") };
+    const minOf = (list, test) => list.slice().sort((a, b) => a.score - b.score).find(test);
+    const desk = GPUS.filter(g => !g.laptop && !g.ig).map(g => ({ ...g, score: g.idx }));
+    const cpus = CPUS.filter(c => !c.laptop).map(c => ({ ...c, score: c.idx * threadMult(c) }));
+    $("reqs").innerHTML = targets.map(t => {
+      const pick = brand => minOf(desk.filter(g => brand.test(g.group)), g => estimate({ ...base, gpu: g, cpu: strong.cpu }, t.r, t.p).fps >= t.fps);
+      const nv = pick(/NVIDIA/), amd = pick(/AMD/);
+      const pickC = brand => minOf(cpus.filter(c => brand.test(c.group)), c => estimate({ ...base, gpu: strong.nv, cpu: c }, t.r, t.p).fps >= t.fps);
+      const ci = pickC(/Intel/), ca = pickC(/AMD/);
+      const name = (x, b) => x ? x.name : `nenhuma ${b} atual`;
+      return `<div class="req"><h3>${t.h}</h3><div class="goal">${t.goal}</div><dl>
+        <dt>Vídeo</dt><dd>${name(nv, "NVIDIA")} ou ${name(amd, "AMD")}</dd>
+        <dt>CPU</dt><dd>${name(ci, "Intel")} ou ${name(ca, "AMD")}</dd>
+        <dt>RAM</dt><dd>${t.ram}</dd><dt>Disco</dt><dd>${t.disk}</dd></dl></div>`;
+    }).join("");
+  }
+
+  // eventos
+  document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("click", () => {
+    applyCfg(PRESET_PCS[b.dataset.preset]); isSample = true; render();
+  }));
+  $("cfg").addEventListener("change", () => { isSample = false; render(); });
+  $("cfg").addEventListener("submit", e => e.preventDefault());
+
+  // inicialização: última config do visitante, senão o exemplo intermediário
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem("gta6pc") || "null"); } catch (e) {}
+  if (saved && byName(GPUS, saved.gpu) && byName(CPUS, saved.cpu)) { applyCfg(saved); isSample = false; }
+  else applyCfg(PRESET_PCS.medio);
+  buildReqs();
+  render();
+})();
+</script>
+<!--ARTIFACT:END-->
+</body>
+</html>
