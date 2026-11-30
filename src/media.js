@@ -43,14 +43,31 @@ const PRESETS = [
   [10, 40], [10, 30], [10, 20], [8, 20], [8, 10], [6, 10], [5, 5],
 ]
 
-function videoFilter(fps) {
+function fitFilter() {
   const s = config.size
-  const fit =
-    config.fit === 'stretch'
-      ? `scale=${s}:${s}`
-      : // preenche todo o quadrado (sem borda) e corta o excesso no centro
-        `scale=${s}:${s}:force_original_aspect_ratio=increase,crop=${s}:${s}`
-  return `fps=${fps},${fit},setsar=1,format=yuv420p`
+  return config.fit === 'stretch'
+    ? `scale=${s}:${s}`
+    : // preenche todo o quadrado (sem borda) e corta o excesso no centro
+      `scale=${s}:${s}:force_original_aspect_ratio=increase,crop=${s}:${s}`
+}
+
+const MAX_FPS = Math.max(...PRESETS.map(([fps]) => fps))
+
+/**
+ * Decodifica o vídeo original UMA vez: já cortado no tempo, 512x512 sem borda e no fps máximo,
+ * num arquivo intermediário leve. Assim cada tentativa de WebP não precisa decodificar de novo o
+ * vídeo do celular (1080p/4K, HEVC), que é a parte mais pesada.
+ */
+async function normalize(input, output, seconds) {
+  await run('ffmpeg', [
+    '-hide_banner', '-loglevel', 'error', '-y',
+    '-i', input,
+    '-t', seconds.toFixed(3),
+    '-an',
+    '-vf', `fps=${MAX_FPS},${fitFilter()},setsar=1,format=yuv420p`,
+    '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '10',
+    output,
+  ])
 }
 
 async function encodeWebp(input, output, seconds, fps, quality) {
@@ -59,7 +76,7 @@ async function encodeWebp(input, output, seconds, fps, quality) {
     '-i', input,
     '-t', seconds.toFixed(3),
     '-an',
-    '-vf', videoFilter(fps),
+    '-vf', `fps=${fps},format=yuv420p`,
     '-c:v', 'libwebp_anim',
     '-lossless', '0',
     '-quality', String(quality),
@@ -145,7 +162,6 @@ export async function makeSoundSticker(inputBuffer, { log = () => {} } = {}) {
   const dir = await mkdtemp(path.join(config.tmpDir ?? tmpdir(), 'som-'))
   try {
     const input = path.join(dir, 'input')
-    const webpPath = path.join(dir, 'sticker.webp')
     const oggPath = path.join(dir, 'audio.ogg')
     await writeFile(input, inputBuffer)
 
@@ -157,25 +173,49 @@ export async function makeSoundSticker(inputBuffer, { log = () => {} } = {}) {
     let seconds = Math.min(info.duration || config.maxSeconds, config.maxSeconds)
     if (seconds <= 0) seconds = config.maxSeconds
 
-    let size = Infinity
+    // o áudio é convertido em paralelo (usa a duração máxima; é cortado depois se a figurinha encurtar)
+    const initialSeconds = seconds
+    const audio = encodeOpus(input, oggPath, seconds)
+    audio.catch(() => {}) // o erro, se houver, aparece no await abaixo
+    const normPath = path.join(dir, 'norm.mp4')
+    const limit = config.maxStickerBytes - 1024 // folga para o EXIF
+    const t0 = Date.now()
+    await normalize(input, normPath, seconds)
+    log(`normalizado em ${((Date.now() - t0) / 1000).toFixed(1)}s`)
+
     let used
+    let webpPath
     for (;;) {
-      for (const [fps, q] of PRESETS) {
-        size = await encodeWebp(input, webpPath, seconds, fps, q)
+      // Busca binária na lista de presets (do mais bonito ao mais leve): ~4 tentativas em vez de 13.
+      let lo = 0
+      let hi = PRESETS.length - 1
+      let lightest = Infinity
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1
+        const [fps, q] = PRESETS[mid]
+        const out = path.join(dir, `s${mid}-${seconds}.webp`)
+        const size = await encodeWebp(normPath, out, seconds, fps, q)
         log(`webp ${seconds.toFixed(2)}s fps=${fps} q=${q} -> ${(size / 1024).toFixed(0)} KB`)
-        if (size <= config.maxStickerBytes - 1024) { // folga para o EXIF
+        if (size <= limit) {
           used = { fps, q }
-          break
+          webpPath = out
+          hi = mid - 1
+        } else {
+          if (mid === PRESETS.length - 1) lightest = size
+          lo = mid + 1
         }
       }
       if (used) break
       // Último recurso: nem a configuração mais leve coube — encurta a duração proporcionalmente.
-      const next = Math.floor(seconds * (config.maxStickerBytes / size) * 0.9 * 100) / 100
+      const next = Math.floor(seconds * (limit / lightest) * 0.9 * 100) / 100
       if (next < 1) throw new UserError('Não consegui deixar a figurinha abaixo do limite de tamanho.')
       seconds = next
     }
 
-    await encodeOpus(input, oggPath, seconds)
+    await audio
+    if (seconds < initialSeconds) {
+      await encodeOpus(input, oggPath, seconds) // figurinha encurtada: áudio com a mesma duração
+    }
     const webp = addStickerExif(await readFile(webpPath), config)
     const ogg = await readFile(oggPath)
     return { webp, ogg, seconds, ...used }
