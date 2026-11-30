@@ -3,3 +3,4 @@ auth/
 tmp/
 *.log
 .env
+config.env

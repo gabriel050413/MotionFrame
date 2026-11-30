@@ -48,12 +48,13 @@ igual ao WhatsApp Web, e o celular continua funcionando normal.
 
 O projeto já vem com `discloud.config` (Node LTS + FFmpeg via `APT=ffmpeg`) e `.discloudignore`.
 
-1. Copie `.env.example` para `.env` e coloque o número do bot em `PAIR_NUMBER`
+1. Copie `.env.example` para `.env` (ou `config.env`, se a hospedagem ignorar arquivos com ponto) e coloque o número do bot em `PAIR_NUMBER`
    (só dígitos, com DDI e DDD, ex.: `5511999999999`).
 2. Compacte a **raiz do projeto** num `.zip` (sem `node_modules`). O `discloud.config` tem que
    ficar na raiz do zip, não dentro de uma subpasta.
 3. Envie pelo site/dashboard da Discloud (ou pelo bot `.upload` no Discord / CLI).
-4. Abra os **logs** do app: vai aparecer `Código de pareamento: XXXX-XXXX`. No celular do número do
+4. Abra os **logs** do app: vai aparecer `CÓDIGO DE PAREAMENTO: XXXX-XXXX`. Se o código expirar,
+   o bot gera outro sozinho. No celular do número do
    bot: *WhatsApp > Aparelhos conectados > Conectar aparelho > Conectar com número de telefone* e
    digite o código.
 5. Pronto: quem mandar `!som` com um vídeo para esse número recebe a figurinha. Divulgue o link

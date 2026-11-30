@@ -7,12 +7,22 @@ import makeWASocket, {
 } from '@whiskeysockets/baileys'
 import pino from 'pino'
 import qrcode from 'qrcode-terminal'
-import { config } from './config.js'
+import { rmSync } from 'node:fs'
+import path from 'node:path'
+import { config, envFiles, ROOT } from './config.js'
 import { makeSoundSticker, UserError } from './media.js'
 import { installSoundStickerPatch, sendSoundSticker } from './soundSticker.js'
 
 const logger = pino({ level: process.env.LOG_LEVEL ?? 'warn' })
-const AUTH_DIR = process.env.AUTH_DIR ?? 'auth'
+const AUTH_DIR = path.resolve(ROOT, process.env.AUTH_DIR ?? 'auth')
+
+console.log(`Node ${process.version} | config: ${envFiles.length ? envFiles.join(', ') : 'nenhum .env encontrado'}`)
+console.log(
+  process.env.PAIR_NUMBER
+    ? `Pareamento por código para o número ${process.env.PAIR_NUMBER}`
+    : 'PAIR_NUMBER não definido: usando QR code',
+)
+if (config.onlyMe) console.log('ONLY_ME ativo: só respondo aos seus próprios comandos')
 
 installSoundStickerPatch()
 
@@ -116,8 +126,18 @@ async function start() {
       if (process.env.PAIR_NUMBER && !sock.authState.creds.registered) {
         if (pairingRequested) return
         pairingRequested = true
-        const code = await sock.requestPairingCode(process.env.PAIR_NUMBER.replace(/\D/g, ''))
-        console.log(`Código de pareamento: ${code} (WhatsApp > Aparelhos conectados > Conectar com número)`)
+        let code
+        try {
+          code = await sock.requestPairingCode(process.env.PAIR_NUMBER.replace(/\D/g, ''))
+        } catch (e) {
+          console.error('Falha ao pedir o código de pareamento:', e?.message ?? e)
+          return
+        }
+        const pretty = code?.match(/.{1,4}/g)?.join('-') ?? code
+        console.log('==============================')
+        console.log(`CÓDIGO DE PAREAMENTO: ${pretty}`)
+        console.log('WhatsApp > Aparelhos conectados > Conectar aparelho > Conectar com número de telefone')
+        console.log('==============================')
       } else {
         console.log('Escaneie o QR code no WhatsApp > Aparelhos conectados:')
         qrcode.generate(qr, { small: true })
@@ -127,11 +147,18 @@ async function start() {
     if (connection === 'close') {
       const code = lastDisconnect?.error?.output?.statusCode
       if (code === DisconnectReason.loggedOut) {
-        console.log(`Sessão encerrada. Apague a pasta "${AUTH_DIR}" e rode de novo para reconectar.`)
-        process.exit(1)
+        // Sessão inválida/desconectada: apaga a sessão e gera um novo código/QR em vez de desligar
+        console.log('Sessão encerrada pelo WhatsApp. Apagando a sessão salva e gerando um novo código...')
+        rmSync(AUTH_DIR, { recursive: true, force: true })
+        setTimeout(start, 3000)
+        return
       }
-      console.log('Conexão caiu, reconectando...', code ?? '')
-      setTimeout(start, 2000)
+      if (code === DisconnectReason.timedOut && !sock.authState.creds.registered) {
+        console.log('O código/QR expirou sem pareamento. Gerando um novo...')
+      } else {
+        console.log('Conexão caiu, reconectando...', code ?? '')
+      }
+      setTimeout(start, 3000)
     }
   })
 
