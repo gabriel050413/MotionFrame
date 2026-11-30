@@ -34,7 +34,7 @@ export const config = {
   // Limites da figurinha do WhatsApp
   size: 512, // figurinhas são sempre 512x512
   maxStickerBytes: num(process.env.MAX_STICKER_KB, 500) * 1024, // WhatsApp: figurinha animada até ~500 KB
-  maxSeconds: num(process.env.MAX_SECONDS, 10), // duração máxima mantida do vídeo
+  maxSeconds: num(process.env.MAX_SECONDS, 40), // duração máxima mantida do vídeo
   maxInputBytes: num(process.env.MAX_INPUT_MB, 64) * 1024 * 1024,
 
   // Como preencher o quadrado sem borda: "crop" (corta as sobras, sem distorcer) ou "stretch" (estica)

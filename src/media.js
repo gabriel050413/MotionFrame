@@ -41,6 +41,8 @@ export async function probe(file) {
 const PRESETS = [
   [20, 75], [15, 70], [15, 60], [15, 50], [12, 50], [12, 40],
   [10, 40], [10, 30], [10, 20], [8, 20], [8, 10], [6, 10], [5, 5],
+  // para vídeos longos (até 40 s): menos quadros por segundo em vez de cortar o vídeo
+  [4, 5], [3, 5], [2, 5], [2, 0],
 ]
 
 function fitFilter() {
