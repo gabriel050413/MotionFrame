@@ -4,6 +4,7 @@ import makeWASocket, {
   DisconnectReason,
   downloadMediaMessage,
   normalizeMessageContent,
+  jidNormalizedUser,
 } from '@whiskeysockets/baileys'
 import pino from 'pino'
 import qrcode from 'qrcode-terminal'
@@ -23,6 +24,7 @@ console.log(
     : 'PAIR_NUMBER não definido: usando QR code',
 )
 if (config.onlyMe) console.log('ONLY_ME ativo: só respondo aos seus próprios comandos')
+else if (config.approval) console.log('APPROVAL ativo: pedidos de outras pessoas precisam do seu "Sim"')
 
 installSoundStickerPatch()
 
@@ -60,17 +62,93 @@ function enqueue(job) {
   return run
 }
 
+// --- autorização: quando outra pessoa usa !som, o dono precisa responder "Sim" -------------------
+const APPROVAL_TTL = 2 * 60 * 60 * 1000 // pedidos expiram em 2 h
+const pendingApprovals = new Map() // id da mensagem de permissão -> pedido
+
+const userOf = (jid) => (jid ?? '').split('@')[0].split(':')[0]
+const selfJid = (sock) => jidNormalizedUser(sock.user?.id)
+function isSelfChat(sock, jid) {
+  const u = userOf(jid)
+  return !!u && (u === userOf(sock.user?.id) || u === userOf(sock.user?.lid))
+}
+function cleanupApprovals() {
+  for (const [id, p] of pendingApprovals) if (p.expires < Date.now()) pendingApprovals.delete(id)
+}
+
+/** Trata "Sim"/"Não" do dono. Retorna true se a mensagem era uma resposta de autorização. */
+async function handleApprovalReply(sock, m, content, text) {
+  const answer = text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[!.\s]+$/g, '')
+  const yes = ['sim', 's', 'pode', 'ok', 'autorizo']
+  const no = ['nao', 'n', 'negar', 'recusar']
+  if (!yes.includes(answer) && !no.includes(answer)) return false
+
+  cleanupApprovals()
+  const quotedId = content.extendedTextMessage?.contextInfo?.stanzaId
+  let id = quotedId && pendingApprovals.has(quotedId) ? quotedId : undefined
+  if (!id) {
+    // sem responder a mensagem: só vale na conversa "Você" e se houver exatamente um pedido pendente
+    if (!isSelfChat(sock, m.key.remoteJid) || pendingApprovals.size === 0) return false
+    if (pendingApprovals.size > 1) {
+      await sock.sendMessage(m.key.remoteJid, {
+        text: `Há ${pendingApprovals.size} pedidos pendentes. *Responda* (deslize para o lado) a mensagem do pedido com *Sim* ou *Não*.`,
+      })
+      return true
+    }
+    id = [...pendingApprovals.keys()][0]
+  }
+
+  const req = pendingApprovals.get(id)
+  pendingApprovals.delete(id)
+  const approvalKey = req.approvalKey
+  if (no.includes(answer)) {
+    await sock.sendMessage(approvalKey.remoteJid, { react: { text: '🚫', key: approvalKey } }).catch(() => {})
+    console.log(`[!som] pedido de ${req.who} recusado`)
+    return true
+  }
+  await sock.sendMessage(approvalKey.remoteJid, { react: { text: '✅', key: approvalKey } }).catch(() => {})
+  console.log(`[!som] pedido de ${req.who} autorizado`)
+  await createSticker(sock, req.m, req.target)
+  return true
+}
+
+async function askApproval(sock, m, target) {
+  cleanupApprovals()
+  const jid = m.key.remoteJid
+  const sender = m.key.participant ?? jid
+  const number = userOf(m.key.participantPn ?? m.key.senderPn ?? sender)
+  const who = `${m.pushName ? `${m.pushName} ` : ''}(${number})`
+  const where = jid.endsWith('@g.us') ? 'num grupo' : 'no privado'
+
+  const sent = await sock.sendMessage(selfJid(sock), {
+    text:
+      `🔔 *Pedido de figurinha com som*\n` +
+      `${who} mandou *${config.prefix}${config.command}* ${where}.\n\n` +
+      `Responda esta mensagem com *Sim* para criar a figurinha ou *Não* para recusar.\n` +
+      `_(expira em 2 horas)_`,
+  })
+  pendingApprovals.set(sent.key.id, { m, target, who, approvalKey: sent.key, expires: Date.now() + APPROVAL_TTL })
+  await sock.sendMessage(jid, { react: { text: '🕓', key: m.key } }).catch(() => {})
+  console.log(`[!som] aguardando autorização para ${who}`)
+}
+
 async function handleMessage(sock, m) {
   const content = normalizeMessageContent(m.message)
   if (!content) return
 
   const text = textOf(content).trim()
+
+  // Respostas "Sim"/"Não" do dono aos pedidos de autorização
+  if (m.key.fromMe && (await handleApprovalReply(sock, m, content, text))) return
+
   const cmd = `${config.prefix}${config.command}`
   if (text.split(/\s+/)[0]?.toLowerCase() !== cmd) return
 
   const jid = m.key.remoteJid
-  const reply = (t) => sock.sendMessage(jid, { text: t }, { quoted: m })
-  const react = (e) => sock.sendMessage(jid, { react: { text: e, key: m.key } }).catch(() => {})
 
   // 1) mídia na própria mensagem (vídeo com legenda !som) ou 2) mídia respondida com !som
   let target = mediaOf(content) && { message: content, key: m.key }
@@ -87,9 +165,28 @@ async function handleMessage(sock, m) {
     }
   }
   if (!target) {
-    await reply(`Envie um vídeo com som com a legenda *${cmd}* ou responda a um vídeo com *${cmd}*.`)
+    // não responde automaticamente a terceiros sem autorização
+    if (m.key.fromMe || !config.approval) {
+      await sock.sendMessage(
+        jid,
+        { text: `Envie um vídeo com som com a legenda *${cmd}* ou responda a um vídeo com *${cmd}*.` },
+        { quoted: m },
+      )
+    }
     return
   }
+
+  if (!m.key.fromMe && config.approval) return askApproval(sock, m, target)
+  return createSticker(sock, m, target)
+}
+
+let createStickerImpl = createStickerReal
+const createSticker = (...args) => createStickerImpl(...args)
+
+async function createStickerReal(sock, m, target) {
+  const jid = m.key.remoteJid
+  const reply = (t) => sock.sendMessage(jid, { text: t }, { quoted: m })
+  const react = (e) => sock.sendMessage(jid, { react: { text: e, key: m.key } }).catch(() => {})
 
   await react('⏳')
   try {
@@ -189,7 +286,11 @@ async function start() {
 process.on('unhandledRejection', (e) => console.error('[erro não tratado]', e))
 process.on('uncaughtException', (e) => console.error('[exceção não tratada]', e))
 
-start().catch((e) => {
-  console.error(e)
-  process.exit(1)
-})
+export const _test = { handleMessage, pendingApprovals, setCreateSticker: (fn) => (createStickerImpl = fn) }
+
+if (process.env.SOM_NO_START !== '1') {
+  start().catch((e) => {
+    console.error(e)
+    process.exit(1)
+  })
+}

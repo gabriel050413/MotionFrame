@@ -31,6 +31,9 @@ export const config = {
   // true = só responde a comandos enviados pelo próprio número conectado (uso no seu chip pessoal)
   onlyMe: /^(1|true|sim|yes)$/i.test(process.env.ONLY_ME ?? ''),
 
+  // true = quando outra pessoa usa !som, o bot te pergunta na conversa "Você" e só cria depois do seu "Sim"
+  approval: !/^(0|false|nao|não|no)$/i.test(process.env.APPROVAL ?? 'true'),
+
   // Limites da figurinha do WhatsApp
   size: 512, // figurinhas são sempre 512x512
   maxStickerBytes: num(process.env.MAX_STICKER_KB, 1000) * 1024, // oficial: 500 KB; 1000 KB dá mais qualidade

@@ -44,6 +44,17 @@ igual ao WhatsApp Web, e o celular continua funcionando normal.
 - Mande o vídeo com `!som` na conversa **"Você"** (mensagem para si mesmo). Se mandar `!som` na
   conversa com um amigo, a figurinha é enviada direto para ele.
 
+### Autorizar pedidos de outras pessoas
+
+Com `ONLY_ME=false` e `APPROVAL=true`, quando alguém te manda um vídeo com `!som`:
+
+1. a mensagem da pessoa ganha a reação 🕓;
+2. chega na sua conversa **"Você"** um aviso com o nome/número de quem pediu;
+3. **responda esse aviso** com **Sim** para criar a figurinha (ou **Não** para recusar).
+   Se só houver um pedido pendente, basta mandar *Sim* na conversa "Você".
+
+Pedidos sem resposta expiram em 2 horas.
+
 ## Hospedar na Discloud
 
 O projeto já vem com `discloud.config` (Node LTS + FFmpeg via `APT=ffmpeg`) e `.discloudignore`.
@@ -82,6 +93,7 @@ Podem ser definidas no ambiente ou num arquivo `.env` na raiz (veja `.env.exampl
 | `SOUND_STICKER_WRAP` | `futureproof` | formato do proto: `futureproof` ou `plain` (ver abaixo) |
 | `PACK_NAME` / `PACK_AUTHOR` | `MotionFrame` / `Bot !som` | metadados da figurinha |
 | `ONLY_ME` | `false` | `true` = só responde a você (para usar no seu número pessoal) |
+| `APPROVAL` | `true` | com `ONLY_ME=false`: pedidos de outras pessoas só são feitos depois do seu *Sim* |
 | `PAIR_NUMBER` | — | número do bot; mostra código de pareamento em vez de QR |
 | `TMP_DIR` | pasta temporária do sistema | onde o FFmpeg trabalha |
 | `LOG_LEVEL` | `warn` | nível de log do Baileys |
