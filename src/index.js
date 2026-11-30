@@ -50,6 +50,16 @@ function mediaOf(content) {
   return undefined
 }
 
+// Fila: converte uma figurinha por vez (a hospedagem tem pouca CPU/memória)
+let queue = Promise.resolve()
+let waiting = 0
+function enqueue(job) {
+  waiting++
+  const run = queue.then(job).finally(() => waiting--)
+  queue = run.catch(() => {})
+  return run
+}
+
 async function handleMessage(sock, m) {
   const content = normalizeMessageContent(m.message)
   if (!content) return
@@ -90,8 +100,11 @@ async function handleMessage(sock, m) {
       {},
       { logger, reuploadRequest: sock.updateMediaMessage },
     )
-    const result = await makeSoundSticker(buffer, { log: (s) => logger.debug(s) })
-    await sendSoundSticker(sock, jid, result, { quoted: m })
+    const result = await enqueue(async () => {
+      const r = await makeSoundSticker(buffer, { log: (s) => logger.debug(s) })
+      await sendSoundSticker(sock, jid, r, { quoted: m })
+      return r
+    })
     console.log(
       `[!som] ${jid}: ${result.seconds.toFixed(1)}s, ${(result.webp.length / 1024).toFixed(0)} KB, fps=${result.fps}, q=${result.q}`,
     )
