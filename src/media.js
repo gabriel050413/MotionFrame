@@ -39,10 +39,10 @@ export async function probe(file) {
 
 // Combinações (fps, qualidade) testadas da melhor para a mais leve até caber no limite de tamanho.
 const PRESETS = [
-  [20, 75], [15, 70], [15, 60], [15, 50], [12, 50], [12, 40],
-  [10, 40], [10, 30], [10, 20], [8, 20], [8, 10], [6, 10], [5, 5],
+  [25, 90], [20, 85], [20, 75], [15, 75], [15, 65], [12, 65], [12, 55],
+  [10, 55], [10, 45], [8, 45], [8, 35], [6, 35], [6, 25],
   // para vídeos longos (até 40 s): menos quadros por segundo em vez de cortar o vídeo
-  [4, 5], [3, 5], [2, 5], [2, 0],
+  [5, 25], [4, 20], [3, 15], [2, 10], [2, 0],
 ]
 
 function fitFilter() {
@@ -72,13 +72,13 @@ async function normalize(input, output, seconds) {
   ])
 }
 
-async function encodeWebp(input, output, seconds, fps, quality) {
+async function encodeWebp(input, output, seconds, fps, quality, pre = '') {
   await run('ffmpeg', [
     '-hide_banner', '-loglevel', 'error', '-y',
     '-i', input,
     '-t', seconds.toFixed(3),
     '-an',
-    '-vf', `fps=${fps},format=yuv420p`,
+    '-vf', `${pre}fps=${fps},format=yuv420p`,
     '-c:v', 'libwebp_anim',
     '-lossless', '0',
     '-quality', String(quality),
@@ -152,6 +152,69 @@ export function addStickerExif(webp, { packName, packAuthor }) {
   return Buffer.concat([header, body])
 }
 
+const SAMPLE_PARTS = 3 // pedaços de 1 s espalhados pelo vídeo
+
+/**
+ * Escolhe o melhor preset que cabe no limite.
+ * Vídeos curtos: busca binária direto no vídeo. Vídeos longos: a busca é feita numa amostra de 3 s
+ * (3 pedaços de 1 s do começo, meio e fim), o que é bem mais rápido; depois o vídeo inteiro é
+ * codificado 1-2 vezes para confirmar.
+ */
+async function pickPreset(normPath, dir, seconds, limit, log) {
+  const n = PRESETS.length
+  const encodeAt = async (i, sample) => {
+    const [fps, q] = PRESETS[i]
+    const out = path.join(dir, `${sample ? 'a' : 's'}${i}-${seconds}.webp`)
+    const pre = sample
+      ? `select='lt(mod(t\\,${(seconds / SAMPLE_PARTS).toFixed(3)})\\,1)',setpts=N/${MAX_FPS}/TB,`
+      : ''
+    const size = await encodeWebp(normPath, out, sample ? SAMPLE_PARTS : seconds, fps, q, pre)
+    log(`${sample ? 'amostra' : 'webp'} ${seconds.toFixed(2)}s fps=${fps} q=${q} -> ${(size / 1024).toFixed(0)} KB`)
+    return { size, path: out, fps, q, i }
+  }
+  const search = async (sample, maxBytes) => {
+    let lo = 0
+    let hi = n - 1
+    let best
+    let lightest
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1
+      const r = await encodeAt(mid, sample)
+      if (r.size <= maxBytes) {
+        best = r
+        hi = mid - 1
+      } else {
+        if (mid === n - 1) lightest = r
+        lo = mid + 1
+      }
+    }
+    return { best, lightest }
+  }
+
+  if (seconds <= SAMPLE_PARTS * 2) {
+    const { best, lightest } = await search(false, limit)
+    return best ? { fits: true, ...best } : { fits: false, size: lightest.size }
+  }
+
+  // estimativa pela amostra (limite proporcional à duração, com 5% de folga)
+  const { best: guess } = await search(true, (limit * SAMPLE_PARTS) / seconds * 0.95)
+  let i = guess ? guess.i : n - 1
+  let r = await encodeAt(i, false)
+  if (r.size <= limit) {
+    // sobrou bastante espaço: tenta um degrau mais bonito
+    if (i > 0 && r.size < limit * 0.75) {
+      const up = await encodeAt(i - 1, false)
+      if (up.size <= limit) r = up
+    }
+    return { fits: true, ...r }
+  }
+  while (i < n - 1) {
+    r = await encodeAt(++i, false)
+    if (r.size <= limit) return { fits: true, ...r }
+  }
+  return { fits: false, size: r.size }
+}
+
 /**
  * Converte um vídeo (com som) em:
  *  - webp: figurinha animada 512x512 sem borda, abaixo do limite de tamanho
@@ -188,28 +251,14 @@ export async function makeSoundSticker(inputBuffer, { log = () => {} } = {}) {
     let used
     let webpPath
     for (;;) {
-      // Busca binária na lista de presets (do mais bonito ao mais leve): ~4 tentativas em vez de 13.
-      let lo = 0
-      let hi = PRESETS.length - 1
-      let lightest = Infinity
-      while (lo <= hi) {
-        const mid = (lo + hi) >> 1
-        const [fps, q] = PRESETS[mid]
-        const out = path.join(dir, `s${mid}-${seconds}.webp`)
-        const size = await encodeWebp(normPath, out, seconds, fps, q)
-        log(`webp ${seconds.toFixed(2)}s fps=${fps} q=${q} -> ${(size / 1024).toFixed(0)} KB`)
-        if (size <= limit) {
-          used = { fps, q }
-          webpPath = out
-          hi = mid - 1
-        } else {
-          if (mid === PRESETS.length - 1) lightest = size
-          lo = mid + 1
-        }
+      const r = await pickPreset(normPath, dir, seconds, limit, log)
+      if (r.fits) {
+        used = { fps: r.fps, q: r.q }
+        webpPath = r.path
+        break
       }
-      if (used) break
       // Último recurso: nem a configuração mais leve coube — encurta a duração proporcionalmente.
-      const next = Math.floor(seconds * (limit / lightest) * 0.9 * 100) / 100
+      const next = Math.floor(seconds * (limit / r.size) * 0.9 * 100) / 100
       if (next < 1) throw new UserError('Não consegui deixar a figurinha abaixo do limite de tamanho.')
       seconds = next
     }

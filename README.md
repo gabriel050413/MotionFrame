@@ -13,9 +13,9 @@ O bot reage com ⏳, gera a figurinha e devolve com 🔊.
 ### O que ele faz com o vídeo
 - **Sem borda:** o vídeo preenche todo o quadrado 512×512 (corta as sobras no centro, sem barras).
   Use `FIT=stretch` para esticar em vez de cortar.
-- **Mantém o vídeo até o limite:** usa a duração inteira até `MAX_SECONDS` (40 s por padrão; vídeos longos ficam com menos quadros por segundo para caber em 500 KB).
-- **Cabe no limite de tamanho:** tenta da melhor qualidade/fps para a mais leve até ficar abaixo
-  de 500 KB. Só se nem a configuração mais leve couber, encurta a duração.
+- **Mantém o vídeo até o limite:** usa a duração inteira até `MAX_SECONDS` (40 s por padrão; vídeos longos ficam com menos quadros por segundo para caber no limite de tamanho).
+- **Cabe no limite de tamanho:** escolhe a melhor qualidade/fps que fica abaixo de `MAX_STICKER_KB`
+  (1 MB por padrão), estimando numa amostra curta do vídeo para ser rápido. Só se nem a configuração mais leve couber, encurta a duração.
 - Áudio em Ogg/Opus mono 48 kHz com a mesma duração da figurinha.
 
 ## Instalação
@@ -75,7 +75,7 @@ Podem ser definidas no ambiente ou num arquivo `.env` na raiz (veja `.env.exampl
 |---|---|---|
 | `PREFIX` / `COMMAND` | `!` / `som` | comando |
 | `MAX_SECONDS` | `40` | duração máxima da figurinha |
-| `MAX_STICKER_KB` | `500` | tamanho máximo do WebP |
+| `MAX_STICKER_KB` | `1000` | tamanho máximo do WebP (limite oficial: 500; use 500 se as figurinhas não forem aceitas) |
 | `MAX_INPUT_MB` | `64` | tamanho máximo do vídeo recebido |
 | `FIT` | `crop` | `crop` (sem borda, corta) ou `stretch` (sem borda, estica) |
 | `AUDIO_BITRATE` | `48k` | bitrate do Opus |
