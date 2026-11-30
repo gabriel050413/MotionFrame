@@ -11,6 +11,9 @@ export const config = {
   prefix: process.env.PREFIX ?? '!',
   command: process.env.COMMAND ?? 'som',
 
+  // true = só responde a comandos enviados pelo próprio número conectado (uso no seu chip pessoal)
+  onlyMe: /^(1|true|sim|yes)$/i.test(process.env.ONLY_ME ?? ''),
+
   // Limites da figurinha do WhatsApp
   size: 512, // figurinhas são sempre 512x512
   maxStickerBytes: num(process.env.MAX_STICKER_KB, 500) * 1024, // WhatsApp: figurinha animada até ~500 KB

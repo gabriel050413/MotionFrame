@@ -139,6 +139,7 @@ async function start() {
     if (type !== 'notify') return
     for (const m of messages) {
       if (!m.message || m.key.remoteJid === 'status@broadcast') continue
+      if (config.onlyMe && !m.key.fromMe) continue // número pessoal: ignora comandos de outras pessoas
       handleMessage(sock, m).catch((e) => console.error('[!som] falha:', e))
     }
   })

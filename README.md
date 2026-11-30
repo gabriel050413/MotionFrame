@@ -35,6 +35,15 @@ PAIR_NUMBER=5511999999999 npm start
 
 A sessão fica salva na pasta `auth/` (apague-a para trocar de número).
 
+## Usar no seu próprio número
+
+Não precisa de um chip só para o bot: ele entra como **aparelho conectado** do seu WhatsApp,
+igual ao WhatsApp Web, e o celular continua funcionando normal.
+
+- Coloque `ONLY_ME=true` (no `.env`) para o bot obedecer só a você.
+- Mande o vídeo com `!som` na conversa **"Você"** (mensagem para si mesmo). Se mandar `!som` na
+  conversa com um amigo, a figurinha é enviada direto para ele.
+
 ## Hospedar na Discloud
 
 O projeto já vem com `discloud.config` (Node LTS + FFmpeg via `APT=ffmpeg`) e `.discloudignore`.
@@ -71,6 +80,7 @@ Podem ser definidas no ambiente ou num arquivo `.env` na raiz (veja `.env.exampl
 | `AUDIO_BITRATE` | `48k` | bitrate do Opus |
 | `SOUND_STICKER_WRAP` | `futureproof` | formato do proto: `futureproof` ou `plain` (ver abaixo) |
 | `PACK_NAME` / `PACK_AUTHOR` | `MotionFrame` / `Bot !som` | metadados da figurinha |
+| `ONLY_ME` | `false` | `true` = só responde a você (para usar no seu número pessoal) |
 | `PAIR_NUMBER` | — | número do bot; mostra código de pareamento em vez de QR |
 | `TMP_DIR` | pasta temporária do sistema | onde o FFmpeg trabalha |
 | `LOG_LEVEL` | `warn` | nível de log do Baileys |
