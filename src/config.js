@@ -1,4 +1,10 @@
-// Configurações (podem ser alteradas por variáveis de ambiente)
+// Configurações (podem ser alteradas por variáveis de ambiente ou por um arquivo .env)
+try {
+  process.loadEnvFile?.()
+} catch {
+  // sem .env: segue com as variáveis de ambiente
+}
+
 const num = (v, def) => (v !== undefined && v !== '' && !Number.isNaN(Number(v)) ? Number(v) : def)
 
 export const config = {
@@ -13,6 +19,9 @@ export const config = {
 
   // Como preencher o quadrado sem borda: "crop" (corta as sobras, sem distorcer) ou "stretch" (estica)
   fit: process.env.FIT === 'stretch' ? 'stretch' : 'crop',
+
+  // Pasta para arquivos temporários do FFmpeg
+  tmpDir: process.env.TMP_DIR || undefined,
 
   // Áudio
   audioBitrate: process.env.AUDIO_BITRATE ?? '48k',

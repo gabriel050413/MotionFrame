@@ -144,6 +144,10 @@ async function start() {
   })
 }
 
+// Não deixa um erro solto derrubar o bot (na Discloud o auto-restart é só em planos pagos)
+process.on('unhandledRejection', (e) => console.error('[erro não tratado]', e))
+process.on('uncaughtException', (e) => console.error('[exceção não tratada]', e))
+
 start().catch((e) => {
   console.error(e)
   process.exit(1)

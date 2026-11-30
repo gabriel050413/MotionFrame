@@ -35,7 +35,31 @@ PAIR_NUMBER=5511999999999 npm start
 
 A sessão fica salva na pasta `auth/` (apague-a para trocar de número).
 
+## Hospedar na Discloud
+
+O projeto já vem com `discloud.config` (Node LTS + FFmpeg via `APT=ffmpeg`) e `.discloudignore`.
+
+1. Copie `.env.example` para `.env` e coloque o número do bot em `PAIR_NUMBER`
+   (só dígitos, com DDI e DDD, ex.: `5511999999999`).
+2. Compacte a **raiz do projeto** num `.zip` (sem `node_modules`). O `discloud.config` tem que
+   ficar na raiz do zip, não dentro de uma subpasta.
+3. Envie pelo site/dashboard da Discloud (ou pelo bot `.upload` no Discord / CLI).
+4. Abra os **logs** do app: vai aparecer `Código de pareamento: XXXX-XXXX`. No celular do número do
+   bot: *WhatsApp > Aparelhos conectados > Conectar aparelho > Conectar com número de telefone* e
+   digite o código.
+5. Pronto: quem mandar `!som` com um vídeo para esse número recebe a figurinha. Divulgue o link
+   `https://wa.me/5511999999999?text=!som`.
+
+**Dica para não perder a sessão:** se a Discloud apagar a pasta `auth/` ao reiniciar, você
+teria que parear de novo. Para evitar, pareie uma vez no seu PC (`npm start`) e envie a pasta
+`auth/` junto no `.zip`.
+
+`RAM=512` é o recomendado (Baileys + FFmpeg convertendo vídeo). Com menos memória o FFmpeg pode
+ser encerrado no meio da conversão.
+
 ## Configuração (variáveis de ambiente)
+
+Podem ser definidas no ambiente ou num arquivo `.env` na raiz (veja `.env.example`).
 
 | Variável | Padrão | Descrição |
 |---|---|---|
@@ -47,6 +71,8 @@ A sessão fica salva na pasta `auth/` (apague-a para trocar de número).
 | `AUDIO_BITRATE` | `48k` | bitrate do Opus |
 | `SOUND_STICKER_WRAP` | `futureproof` | formato do proto: `futureproof` ou `plain` (ver abaixo) |
 | `PACK_NAME` / `PACK_AUTHOR` | `MotionFrame` / `Bot !som` | metadados da figurinha |
+| `PAIR_NUMBER` | — | número do bot; mostra código de pareamento em vez de QR |
+| `TMP_DIR` | pasta temporária do sistema | onde o FFmpeg trabalha |
 | `LOG_LEVEL` | `warn` | nível de log do Baileys |
 
 ## Como a figurinha com som é enviada

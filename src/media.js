@@ -142,7 +142,7 @@ export async function makeSoundSticker(inputBuffer, { log = () => {} } = {}) {
   if (inputBuffer.length > config.maxInputBytes) {
     throw new UserError(`O arquivo é grande demais (máx. ${Math.round(config.maxInputBytes / 1048576)} MB).`)
   }
-  const dir = await mkdtemp(path.join(tmpdir(), 'som-'))
+  const dir = await mkdtemp(path.join(config.tmpDir ?? tmpdir(), 'som-'))
   try {
     const input = path.join(dir, 'input')
     const webpPath = path.join(dir, 'sticker.webp')
