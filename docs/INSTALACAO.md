@@ -123,3 +123,11 @@ Baixe o ZIP novo (ou `git pull`) e rode o instalador de novo. Suas expressões, 
 | **Mac bloqueou o script** | Rode no Terminal: `chmod +x tools/*.sh` e tente de novo. |
 
 Para ver o console do painel (desenvolvedores): crie um arquivo `.debug` na pasta da extensão com a porta 8088 e abra `http://localhost:8088` no Chrome.
+
+## Desativar / desinstalar
+
+- **Só fechar:** feche o painel (X na aba). O servidor de IA para sozinho quando o AE fecha; para pará-lo na hora: *Render e IA › Parar servidor*.
+- **Desinstalar:** com o AE fechado, rode `tools\uninstall_windows.bat` (Windows) ou `tools/uninstall_mac.sh` (macOS). Ele para o servidor de IA, apaga a extensão e pergunta se quer apagar `~/MagicTouch` (outros, downloads e modelos de IA).
+- **Manual (Windows):** apague `%APPDATA%\Adobe\CEP\extensions\MagicTouch` e, se quiser, `%USERPROFILE%\MagicTouch`.
+- **Manual (macOS):** apague `~/Library/Application Support/Adobe/CEP/extensions/MagicTouch` e, se quiser, `~/MagicTouch`.
+- **Opcional:** as bibliotecas Python ficam instaladas; para removê-las: `py -m pip uninstall -r server\requirements.txt -y`.
