@@ -126,7 +126,7 @@ Para ver o console do painel (desenvolvedores): crie um arquivo `.debug` na past
 
 ## Desativar / desinstalar
 
-- **Só fechar:** feche o painel (X na aba). O servidor de IA para sozinho quando o AE fecha; para pará-lo na hora: *Render e IA › Parar servidor*.
+- **Desativar sem apagar:** feche o painel (X na aba); ele só volta se você abrir em *Window › Extensions › MagicTouch*. O servidor de IA continua rodando em segundo plano até reiniciar o PC (ou rode o desinstalador, que também o para).
 - **Desinstalar:** com o AE fechado, rode `tools\uninstall_windows.bat` (Windows) ou `tools/uninstall_mac.sh` (macOS). Ele para o servidor de IA, apaga a extensão e pergunta se quer apagar `~/MagicTouch` (outros, downloads e modelos de IA).
 - **Manual (Windows):** apague `%APPDATA%\Adobe\CEP\extensions\MagicTouch` e, se quiser, `%USERPROFILE%\MagicTouch`.
 - **Manual (macOS):** apague `~/Library/Application Support/Adobe/CEP/extensions/MagicTouch` e, se quiser, `~/MagicTouch`.
